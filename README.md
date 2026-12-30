@@ -1,14 +1,32 @@
 # LIAF
 
-Open-source Windows utility (C# .NET 10 + WinUI 3) for Android device management and servicing:
-- ADB & Fastboot
-- Samsung Download Mode (Odin/Loke protocol via OSS libraries)
-- MediaTek (via OSS protocol tools)
-- Qualcomm Sahara/Firehose client UI (bring-your-own-loader)
-- Direct-link firmware downloader & Xiaomi/Redmi/POCO tracker (`XiaomiFirmwareUpdater/miui-updates-tracker`)
+Open-source Windows desktop utility built with **C# .NET 10 + WinUI 3** for Android device management, flashing, and firmware downloads.
 
-## License
-GPL-3.0 (required for compatibility with GPL-3.0 open-source components).
+## Features
+- **Home Dashboard**: Device info table (brand, model, codename, Android version, bootloader status, A/B slot, platform, CPU arch, resolution, density, kernel), live battery/storage/RAM stats, and mode-aware reboot buttons (`adb reboot` in Android/Recovery/Sideload, `fastboot reboot` in Fastboot/Fastbootd).
+- **App Manager**: List user/system packages, filter, launch, force stop, clear data, disable/enable, uninstall, and install `.apk` files.
+- **File Manager**: Browse device storage, quick-access shortcuts (`/sdcard`, `Download`, `DCIM`, `Documents`, `/`), push, pull, and delete files.
+- **Flash (ADB / Fastboot)**: Preset partition flashing (`boot`, `init_boot`, `recovery`, `vendor_boot`, `dtbo`, `vbmeta`), ADB sideload, custom partition flash/boot/erase, and command runner with live log.
+- **Firmware Downloads**: Direct-link downloader with resume (`Range` header) and MD5 verification, plus official Xiaomi/Redmi/POCO ROM search via `XiaomiFirmwareUpdater/miui-updates-tracker` and fast Aliyun SGP CDN mirror selection.
+- **Qualcomm EDL**: Sahara/Firehose client wrapper (`bkerler/edl`) using a strictly bring-your-own-loader model via the local `loaders/` folder.
+- **MediaTek & Samsung**: Separate pages for MediaTek (`mtkclient`) and Samsung Download Mode (`Heimdall` / Odin-style slots).
+- **Settings & Onboarding**: First-run setup wizard, **6 languages** (English, Russian, Polish, Chinese, Portuguese, Turkish; defaults to system language), **Dark / Light / System** theme, and **Simple / Advanced** mode (Simple mode focuses on ADB sideload, `boot`, and `recovery`).
 
-## Legal Notice
-This repository does not include or redistribute proprietary drivers, leaked OEM firehose loaders, or authentication-bypass tooling.
+## Build
+Requires Windows 10/11 and .NET 10 SDK:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+Or run `dotnet build LIAF.slnx -p:Platform=x64 -r win-x64`.
+
+## Author & Links
+- **Author**: LIECO
+- **Telegram**: https://t.me/weco12
+- **GitHub**: https://github.com/LIECOTI
+
+## License & Legal Notice
+Licensed under **GPL-3.0** (see [LICENSE](LICENSE)) for compatibility with GPL-3.0 open-source components.
+
+This repository does **not** include, bundle, or redistribute proprietary Qualcomm/OEM drivers, leaked Firehose loaders (`.elf`/`.mbn`), or authentication-bypass tooling.
