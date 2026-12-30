@@ -14,7 +14,7 @@ $env:NUGET_PACKAGES = Join-Path $DevCache "nuget\packages"
 $env:NUGET_HTTP_CACHE_PATH = Join-Path $DevCache "nuget\http-cache"
 $toolsDir = Join-Path $DevCache "tools"
 
-# Fix stale DOTNET_ROOT and allow WiX (net8.0) to roll forward onto installed .NET 10
+# Fix stale DOTNET_ROOT and allow WiX (net6/net8) to roll forward onto installed .NET 10
 $dotnetExe = (Get-Command dotnet -ErrorAction SilentlyContinue).Source
 if ($dotnetExe) {
     $env:DOTNET_ROOT = Split-Path -Parent $dotnetExe
@@ -39,21 +39,33 @@ if (-not (Test-Path (Join-Path $publishDir "LIAF.App.exe"))) {
 }
 
 $wixExe = Join-Path $toolsDir "wix.exe"
-if (-not (Test-Path $wixExe)) {
-    Write-Host "==> Installing WiX Toolset CLI to $toolsDir..."
-    dotnet tool install --tool-path $toolsDir wix
-    if ($LASTEXITCODE -ne 0) { throw "Failed to install WiX tool" }
+$wixVersion = "4.0.6"
+$needInstall = -not (Test-Path $wixExe)
+if (-not $needInstall) {
+    $verOut = (& $wixExe --version 2>&1) | Out-String
+    if ($verOut -notmatch "^4\.") {
+        Write-Host "==> Replacing WiX ($($verOut.Trim())) with WiX $wixVersion (no OSMF EULA required)..."
+        dotnet tool uninstall --tool-path $toolsDir wix | Out-Null
+        $needInstall = $true
+    }
 }
 
-Write-Host "==> Ensuring WiX UI extension..."
-& $wixExe extension add -g WixToolset.UI.wixext 2>&1 | Out-Null
+if ($needInstall) {
+    Write-Host "==> Installing WiX Toolset CLI $wixVersion to $toolsDir..."
+    dotnet tool install --tool-path $toolsDir wix --version $wixVersion
+    if ($LASTEXITCODE -ne 0) { throw "Failed to install WiX $wixVersion" }
+}
+
+Write-Host "==> Ensuring WiX UI extension ($wixVersion)..."
+& $wixExe extension add -g "WixToolset.UI.wixext/$wixVersion"
+if ($LASTEXITCODE -ne 0) { throw "Failed to install WixToolset.UI.wixext/$wixVersion" }
 
 $msiPath = Join-Path $outDir "LIAF_${Version}_x64.msi"
 if (Test-Path $msiPath) { Remove-Item -Force $msiPath }
 
 Write-Host "==> Building MSI..."
 & $wixExe build "$PSScriptRoot\LIAF.wxs" `
-    -ext WixToolset.UI.wixext `
+    -ext "WixToolset.UI.wixext/$wixVersion" `
     -arch x64 `
     -d AppVersion="$Version" `
     -d PublishDir="$publishDir" `
