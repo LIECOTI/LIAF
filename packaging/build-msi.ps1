@@ -60,11 +60,40 @@ Write-Host "==> Ensuring WiX UI extension ($wixVersion)..."
 & $wixExe extension add -g "WixToolset.UI.wixext/$wixVersion"
 if ($LASTEXITCODE -ne 0) { throw "Failed to install WixToolset.UI.wixext/$wixVersion" }
 
+# Generate WiX v4 component group for all published files (replaces v5 <Files>)
+Write-Host "==> Generating file harvest manifest..."
+$harvestPath = Join-Path $outDir "harvest.wxs"
+$sb = New-Object System.Text.StringBuilder
+[void]$sb.AppendLine('<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">')
+[void]$sb.AppendLine('  <Fragment>')
+[void]$sb.AppendLine('    <ComponentGroup Id="PublishedFiles" Directory="INSTALLFOLDER">')
+
+$files = Get-ChildItem -Path $publishDir -File -Recurse
+$i = 0
+foreach ($f in $files) {
+    $i++
+    $relDir = $f.DirectoryName.Substring($publishDir.Length).TrimStart('\')
+    $escapedPath = [System.Security.SecurityElement]::Escape($f.FullName)
+    $subdirAttr = ""
+    if ($relDir) {
+        $escapedSub = [System.Security.SecurityElement]::Escape($relDir)
+        $subdirAttr = " Subdirectory=`"$escapedSub`""
+    }
+    [void]$sb.AppendLine("      <Component Id=`"cmp_$i`" Guid=`"*`"$subdirAttr>")
+    [void]$sb.AppendLine("        <File Id=`"fil_$i`" Source=`"$escapedPath`" KeyPath=`"yes`" />")
+    [void]$sb.AppendLine("      </Component>")
+}
+
+[void]$sb.AppendLine('    </ComponentGroup>')
+[void]$sb.AppendLine('  </Fragment>')
+[void]$sb.AppendLine('</Wix>')
+[System.IO.File]::WriteAllText($harvestPath, $sb.ToString(), [System.Text.Encoding]::UTF8)
+
 $msiPath = Join-Path $outDir "LIAF_${Version}_x64.msi"
 if (Test-Path $msiPath) { Remove-Item -Force $msiPath }
 
-Write-Host "==> Building MSI..."
-& $wixExe build "$PSScriptRoot\LIAF.wxs" `
+Write-Host "==> Building MSI ($i files)..."
+& $wixExe build "$PSScriptRoot\LIAF.wxs" "$harvestPath" `
     -ext "WixToolset.UI.wixext/$wixVersion" `
     -arch x64 `
     -d AppVersion="$Version" `

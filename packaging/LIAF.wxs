@@ -22,7 +22,7 @@
     </StandardDirectory>
 
     <Feature Id="MainFeature" Title="LIAF" Level="1">
-      <Files Include="$(var.PublishDir)\**" Directory="INSTALLFOLDER" />
+      <ComponentGroupRef Id="PublishedFiles" />
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="LoadersFolderComponent" />
     </Feature>
