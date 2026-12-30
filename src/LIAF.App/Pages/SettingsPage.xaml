@@ -9,31 +9,86 @@
     mc:Ignorable="d">
 
     <ScrollViewer Padding="20,14,20,20">
-        <Border
-            Padding="16"
-            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="1"
-            CornerRadius="{ThemeResource OverlayCornerRadius}">
-            <Grid RowSpacing="10" ColumnSpacing="16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="120" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="ADB" />
-                <TextBlock x:Name="AdbPathText" Grid.Column="1" FontFamily="Cascadia Mono, Consolas" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+        <StackPanel Spacing="12" MaxWidth="760" HorizontalAlignment="Left">
+            <!-- General Settings -->
+            <Border
+                Padding="18"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <TextBlock x:Name="LblGeneral" Style="{StaticResource BodyStrongTextBlockStyle}" Text="General" />
+                        <TextBlock x:Name="SavedBadge" HorizontalAlignment="Right" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Opacity="0" Text="Saved" />
+                    </Grid>
 
-                <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Fastboot" />
-                <TextBlock x:Name="FastbootPathText" Grid.Row="1" Grid.Column="1" FontFamily="Cascadia Mono, Consolas" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                    <Grid ColumnSpacing="16" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="320" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                <TextBlock Grid.Row="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Tracker cache" />
-                <TextBlock x:Name="CachePathText" Grid.Row="2" Grid.Column="1" FontFamily="Cascadia Mono, Consolas" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
-            </Grid>
-        </Border>
+                        <TextBlock x:Name="LblLanguage" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Language" />
+                        <ComboBox x:Name="LangCombo" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="LangCombo_SelectionChanged" />
+
+                        <TextBlock x:Name="LblTheme" Grid.Row="1" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Theme" />
+                        <ComboBox x:Name="ThemeCombo" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="ThemeCombo_SelectionChanged">
+                            <ComboBoxItem x:Name="ThemeItemSystem" Content="System" Tag="system" />
+                            <ComboBoxItem x:Name="ThemeItemDark" Content="Dark" Tag="dark" />
+                            <ComboBoxItem x:Name="ThemeItemLight" Content="Light" Tag="light" />
+                        </ComboBox>
+
+                        <TextBlock x:Name="LblMode" Grid.Row="2" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="App Mode" />
+                        <ComboBox x:Name="ModeCombo" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="ModeCombo_SelectionChanged">
+                            <ComboBoxItem x:Name="ModeItemSimple" Content="Simple" Tag="simple" />
+                            <ComboBoxItem x:Name="ModeItemAdvanced" Content="Advanced" Tag="advanced" />
+                        </ComboBox>
+
+                        <TextBlock x:Name="LblMirror" Grid.Row="3" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Default Xiaomi Mirror" />
+                        <ComboBox x:Name="MirrorCombo" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="MirrorCombo_SelectionChanged" />
+                    </Grid>
+
+                    <Button x:Name="WizardButton" Content="Run Setup Wizard" Click="WizardButton_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- Tool Paths -->
+            <Border
+                Padding="18"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="LblPaths" Style="{StaticResource BodyStrongTextBlockStyle}" Text="Tool Paths" />
+                    <Grid RowSpacing="10" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="ADB" />
+                        <TextBlock x:Name="AdbPathText" Grid.Column="1" FontFamily="Cascadia Mono, Consolas" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Fastboot" />
+                        <TextBlock x:Name="FastbootPathText" Grid.Row="1" Grid.Column="1" FontFamily="Cascadia Mono, Consolas" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Tracker cache" />
+                        <TextBlock x:Name="CachePathText" Grid.Row="2" Grid.Column="1" FontFamily="Cascadia Mono, Consolas" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </ScrollViewer>
 </Page>

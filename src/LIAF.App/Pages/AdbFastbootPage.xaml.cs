@@ -13,6 +13,22 @@ public sealed partial class AdbFastbootPage : Page
     public AdbFastbootPage()
     {
         InitializeComponent();
+        ApplyModeAndLocale();
+        AppSettings.SettingsChanged += () => DispatcherQueue.TryEnqueue(ApplyModeAndLocale);
+    }
+
+    private void ApplyModeAndLocale()
+    {
+        LblSideload.Text = LocalizationService.T("sideload_title");
+        BtnSideload.Content = LocalizationService.T("sideload_button");
+
+        var advVis = AppSettings.IsSimpleMode ? Visibility.Collapsed : Visibility.Visible;
+        RowInitBoot.Visibility = advVis;
+        RowVendorBoot.Visibility = advVis;
+        RowDtbo.Visibility = advVis;
+        RowVbmeta.Visibility = advVis;
+        CustomFlashCard.Visibility = advVis;
+        CommandBarCard.Visibility = advVis;
     }
 
     private void AppendLog(string line)
@@ -49,6 +65,35 @@ public sealed partial class AdbFastbootPage : Page
         };
 
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    private async void PickSideload_Click(object sender, RoutedEventArgs e)
+    {
+        var path = await FilePickerHelper.PickSingleFileAsync(".zip");
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            BoxSideload.Text = path;
+        }
+    }
+
+    private async void Sideload_Click(object sender, RoutedEventArgs e)
+    {
+        var path = BoxSideload.Text.Trim();
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            path = await FilePickerHelper.PickSingleFileAsync(".zip") ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(path)) return;
+            BoxSideload.Text = path;
+        }
+
+        if (!await ConfirmAsync("ADB Sideload", $"Sideload package?\n{path}", "Sideload"))
+        {
+            return;
+        }
+
+        AppendLog($"> adb sideload {path}");
+        var res = await AppState.Adb.SideloadAsync(AppState.SelectedSerial, path, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
     }
 
     private async void PickPreset_Click(object sender, RoutedEventArgs e)

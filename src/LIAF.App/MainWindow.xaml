@@ -11,7 +11,7 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid>
+    <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition Height="*" />
@@ -55,58 +55,58 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Status" />
+                        <TextBlock x:Name="LblSideStatus" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Status" />
                         <TextBlock x:Name="SideStatus" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="—" />
 
-                        <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Code" />
+                        <TextBlock x:Name="LblSideCode" Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Code" />
                         <TextBlock x:Name="SideCode" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="—" />
 
-                        <TextBlock Grid.Row="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="BL" />
+                        <TextBlock x:Name="LblSideBl" Grid.Row="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="BL" />
                         <TextBlock x:Name="SideBl" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="—" />
 
-                        <TextBlock Grid.Row="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Slot" />
+                        <TextBlock x:Name="LblSideSlot" Grid.Row="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Slot" />
                         <TextBlock x:Name="SideSlot" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="—" />
                     </Grid>
                 </Border>
             </NavigationView.PaneHeader>
 
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Home" IsSelected="True" Tag="home">
+                <NavigationViewItem x:Name="NavHome" Content="Home" IsSelected="True" Tag="home">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Apps" Tag="apps">
+                <NavigationViewItem x:Name="NavApps" Content="Apps" Tag="apps">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE71D;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Files" Tag="files">
+                <NavigationViewItem x:Name="NavFiles" Content="Files" Tag="files">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8B7;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Flash" Tag="adbfastboot">
+                <NavigationViewItem x:Name="NavFlash" Content="Flash" Tag="adbfastboot">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE756;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Downloads" Tag="downloads">
+                <NavigationViewItem x:Name="NavDownloads" Content="Downloads" Tag="downloads">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE896;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="EDL" Tag="edl">
+                <NavigationViewItem x:Name="NavEdl" Content="EDL" Tag="edl">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE950;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="MediaTek" Tag="mtk">
+                <NavigationViewItem x:Name="NavMtk" Content="MediaTek" Tag="mtk">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE9F9;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Samsung" Tag="samsung">
+                <NavigationViewItem x:Name="NavSamsung" Content="Samsung" Tag="samsung">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8EA;" />
                     </NavigationViewItem.Icon>
@@ -114,12 +114,12 @@
             </NavigationView.MenuItems>
 
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem Content="About" Tag="about">
+                <NavigationViewItem x:Name="NavAbout" Content="About" Tag="about">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE946;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="Settings" Tag="settings">
+                <NavigationViewItem x:Name="NavSettings" Content="Settings" Tag="settings">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>
@@ -128,5 +128,110 @@
 
             <Frame x:Name="NavFrame" CacheSize="12" />
         </NavigationView>
+
+        <!-- Startup Loading Overlay -->
+        <Grid
+            x:Name="LoadingOverlay"
+            Grid.Row="1"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            Visibility="Visible">
+            <StackPanel
+                Width="320"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="14">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    FontSize="28"
+                    FontWeight="SemiBold"
+                    Text="LIAF" />
+                <ProgressBar
+                    x:Name="StartupProgressBar"
+                    Height="6"
+                    IsIndeterminate="False"
+                    Maximum="100"
+                    Minimum="0"
+                    Value="20" />
+                <TextBlock
+                    x:Name="StartupStatusText"
+                    HorizontalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="Loading LIAF..." />
+            </StackPanel>
+        </Grid>
+
+        <!-- First-Run Onboarding Overlay -->
+        <Grid
+            x:Name="OnboardingOverlay"
+            Grid.Row="1"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+            Visibility="Collapsed">
+            <Border
+                Width="460"
+                Padding="28"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="SetupTitleText" FontSize="22" FontWeight="SemiBold" Text="Welcome to LIAF" />
+                        <TextBlock x:Name="SetupSubtitleText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Choose your preferences to get started." />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="SetupLangLabel" FontWeight="SemiBold" Text="Language" />
+                        <ComboBox x:Name="SetupLangCombo" HorizontalAlignment="Stretch" SelectionChanged="SetupLangCombo_SelectionChanged" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="SetupThemeLabel" FontWeight="SemiBold" Text="Theme" />
+                        <ComboBox x:Name="SetupThemeCombo" HorizontalAlignment="Stretch" SelectionChanged="SetupThemeCombo_SelectionChanged">
+                            <ComboBoxItem x:Name="SetupThemeSystem" Content="System" Tag="system" />
+                            <ComboBoxItem x:Name="SetupThemeDark" Content="Dark" Tag="dark" />
+                            <ComboBoxItem x:Name="SetupThemeLight" Content="Light" Tag="light" />
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="SetupModeLabel" FontWeight="SemiBold" Text="Mode" />
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <RadioButton
+                                x:Name="SetupModeSimpleRadio"
+                                GroupName="SetupMode"
+                                Checked="SetupMode_Changed">
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="SetupModeSimpleTitle" FontWeight="SemiBold" Text="Simple" />
+                                    <TextBlock x:Name="SetupModeSimpleDesc" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="ADB Sideload, boot and recovery flash only." />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton
+                                x:Name="SetupModeAdvancedRadio"
+                                Grid.Column="1"
+                                GroupName="SetupMode"
+                                Checked="SetupMode_Changed">
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Name="SetupModeAdvancedTitle" FontWeight="SemiBold" Text="Advanced" />
+                                    <TextBlock x:Name="SetupModeAdvancedDesc" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="All modules: Apps, Files, EDL, MediaTek, Samsung." />
+                                </StackPanel>
+                            </RadioButton>
+                        </Grid>
+                    </StackPanel>
+
+                    <Button
+                        x:Name="SetupStartButton"
+                        HorizontalAlignment="Stretch"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Content="Get Started"
+                        Click="SetupStartButton_Click" />
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

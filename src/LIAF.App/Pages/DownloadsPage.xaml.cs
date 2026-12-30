@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using LIAF.Modules.FirmwareDownloader.Models;
 using LIAF.Modules.FirmwareDownloader.Services;
+using LIAF_App.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -21,6 +22,8 @@ public sealed partial class DownloadsPage : Page
     {
         InitializeComponent();
         ResultsList.ItemsSource = _results;
+        PopulateMirrors();
+        AppSettings.SettingsChanged += () => DispatcherQueue.TryEnqueue(PopulateMirrors);
         Loaded += async (_, _) =>
         {
             if (!_loadedOnce)
@@ -29,6 +32,24 @@ public sealed partial class DownloadsPage : Page
                 await EnsureIndexLoadedAsync(forceRefresh: false);
             }
         };
+    }
+
+    private void PopulateMirrors()
+    {
+        MirrorSelector.Items.Clear();
+        var rec = LocalizationService.T("recommended");
+        var selectedIdx = 0;
+        for (var i = 0; i < XiaomiFirmwareEntry.OfficialMirrors.Count; i++)
+        {
+            var host = XiaomiFirmwareEntry.OfficialMirrors[i];
+            var display = i == 0 ? $"{host} ({rec})" : host;
+            MirrorSelector.Items.Add(new ComboBoxItem { Content = display, Tag = host });
+            if (string.Equals(host, AppSettings.Current.PreferredMirror, StringComparison.OrdinalIgnoreCase))
+            {
+                selectedIdx = i;
+            }
+        }
+        MirrorSelector.SelectedIndex = selectedIdx;
     }
 
     private async Task EnsureIndexLoadedAsync(bool forceRefresh)
@@ -75,7 +96,8 @@ public sealed partial class DownloadsPage : Page
             return;
         }
 
-        var mirror = (MirrorSelector.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "cdnorg.d.miui.com";
+        var mirror = (MirrorSelector.SelectedItem as ComboBoxItem)?.Tag?.ToString()
+            ?? XiaomiFirmwareEntry.RecommendedMirror;
         var link = entry.GetLinkWithMirror(mirror);
         DirectUrlBox.Text = link;
         _expectedUrl = link;

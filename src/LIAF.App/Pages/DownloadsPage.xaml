@@ -41,8 +41,8 @@
         <Grid Grid.Row="1" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="130" />
-                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="290" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
@@ -52,12 +52,7 @@
                 <ComboBoxItem Content="Recovery" />
                 <ComboBoxItem Content="Fastboot" />
             </ComboBox>
-            <ComboBox x:Name="MirrorSelector" Grid.Column="2" HorizontalAlignment="Stretch" SelectedIndex="0">
-                <ComboBoxItem Content="cdnorg.d.miui.com" />
-                <ComboBoxItem Content="bigota.d.miui.com" />
-                <ComboBoxItem Content="hugeota.d.miui.com" />
-                <ComboBoxItem Content="bn.d.miui.com" />
-            </ComboBox>
+            <ComboBox x:Name="MirrorSelector" Grid.Column="2" HorizontalAlignment="Stretch" />
             <Button Grid.Column="3" Content="Search" Style="{StaticResource AccentButtonStyle}" Click="SearchButton_Click" />
             <Button Grid.Column="4" Content="Sync" Click="RefreshIndexButton_Click" />
         </Grid>

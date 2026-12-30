@@ -13,11 +13,34 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Preset Partition Flash (Uotan-style 2-column rows) -->
+        <!-- ADB Sideload -->
         <Border
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="105" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="LblSideload" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" Text="ADB Sideload" />
+                <TextBox x:Name="BoxSideload" Grid.Column="1" PlaceholderText="ROM / OTA package (.zip)" />
+                <Button Grid.Column="2" Content="File" Click="PickSideload_Click" />
+                <Button x:Name="BtnSideload" Grid.Column="3" Style="{StaticResource AccentButtonStyle}" Content="Sideload ZIP" Click="Sideload_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Preset Partition Flash -->
+        <Border
+            Grid.Row="1"
             Padding="16"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -50,8 +73,8 @@
                         <Button Grid.Column="3" Content="Flash" Tag="boot" Click="FlashPreset_Click" />
                     </Grid>
 
-                    <!-- init_boot -->
-                    <Grid Grid.Column="1" ColumnSpacing="6">
+                    <!-- init_boot (Advanced only) -->
+                    <Grid x:Name="RowInitBoot" Grid.Column="1" ColumnSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="82" />
                             <ColumnDefinition Width="*" />
@@ -78,8 +101,8 @@
                         <Button Grid.Column="3" Content="Flash" Tag="recovery" Click="FlashPreset_Click" />
                     </Grid>
 
-                    <!-- vendor_boot -->
-                    <Grid Grid.Row="1" Grid.Column="1" ColumnSpacing="6">
+                    <!-- vendor_boot (Advanced only) -->
+                    <Grid x:Name="RowVendorBoot" Grid.Row="1" Grid.Column="1" ColumnSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="82" />
                             <ColumnDefinition Width="*" />
@@ -92,8 +115,8 @@
                         <Button Grid.Column="3" Content="Flash" Tag="vendor_boot" Click="FlashPreset_Click" />
                     </Grid>
 
-                    <!-- dtbo -->
-                    <Grid Grid.Row="2" ColumnSpacing="6">
+                    <!-- dtbo (Advanced only) -->
+                    <Grid x:Name="RowDtbo" Grid.Row="2" ColumnSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="82" />
                             <ColumnDefinition Width="*" />
@@ -106,8 +129,8 @@
                         <Button Grid.Column="3" Content="Flash" Tag="dtbo" Click="FlashPreset_Click" />
                     </Grid>
 
-                    <!-- vbmeta -->
-                    <Grid Grid.Row="2" Grid.Column="1" ColumnSpacing="6">
+                    <!-- vbmeta (Advanced only) -->
+                    <Grid x:Name="RowVbmeta" Grid.Row="2" Grid.Column="1" ColumnSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="82" />
                             <ColumnDefinition Width="*" />
@@ -123,9 +146,10 @@
             </StackPanel>
         </Border>
 
-        <!-- Custom Partition Flash -->
+        <!-- Custom Partition Flash (Advanced only) -->
         <Border
-            Grid.Row="1"
+            x:Name="CustomFlashCard"
+            Grid.Row="2"
             Padding="16"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -149,9 +173,10 @@
             </Grid>
         </Border>
 
-        <!-- Command Bar -->
+        <!-- Command Bar (Advanced only) -->
         <Border
-            Grid.Row="2"
+            x:Name="CommandBarCard"
+            Grid.Row="3"
             Padding="12"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -178,7 +203,7 @@
 
         <!-- Log -->
         <Border
-            Grid.Row="3"
+            Grid.Row="4"
             Padding="12"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
