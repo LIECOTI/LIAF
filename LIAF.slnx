@@ -13,5 +13,6 @@
     <Project Path="src/LIAF.Core/LIAF.Core.csproj" />
     <Project Path="src/LIAF.Modules.AdbFastboot/LIAF.Modules.AdbFastboot.csproj" />
     <Project Path="src/LIAF.Modules.FirmwareDownloader/LIAF.Modules.FirmwareDownloader.csproj" />
+    <Project Path="src/LIAF.Modules.ProtocolCli/LIAF.Modules.ProtocolCli.csproj" />
   </Folder>
 </Solution>

@@ -59,6 +59,7 @@
     <ProjectReference Include="..\LIAF.Core\LIAF.Core.csproj" />
     <ProjectReference Include="..\LIAF.Modules.FirmwareDownloader\LIAF.Modules.FirmwareDownloader.csproj" />
     <ProjectReference Include="..\LIAF.Modules.AdbFastboot\LIAF.Modules.AdbFastboot.csproj" />
+    <ProjectReference Include="..\LIAF.Modules.ProtocolCli\LIAF.Modules.ProtocolCli.csproj" />
   </ItemGroup>
 
   <!--
