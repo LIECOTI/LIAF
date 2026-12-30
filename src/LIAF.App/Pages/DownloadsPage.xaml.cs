@@ -15,29 +15,34 @@ public sealed partial class DownloadsPage : Page
     private CancellationTokenSource? _downloadCts;
     private string? _expectedMd5;
     private string? _expectedUrl;
+    private bool _loadedOnce;
 
     public DownloadsPage()
     {
         InitializeComponent();
         ResultsList.ItemsSource = _results;
-        Loaded += async (_, _) => await EnsureIndexLoadedAsync(forceRefresh: false);
+        Loaded += async (_, _) =>
+        {
+            if (!_loadedOnce)
+            {
+                _loadedOnce = true;
+                await EnsureIndexLoadedAsync(forceRefresh: false);
+            }
+        };
     }
 
     private async Task EnsureIndexLoadedAsync(bool forceRefresh)
     {
-        DownloadStatusText.Text = forceRefresh
-            ? "Обновление базы miui-updates-tracker..."
-            : "Загрузка локального кеша miui-updates-tracker...";
-
+        DownloadStatusText.Text = forceRefresh ? "Syncing..." : "Loading cache...";
         try
         {
-            _allEntries = await _tracker.LoadAsync(forceRefresh);
-            DownloadStatusText.Text = $"База готова: {_allEntries.Count} записей. Сохранение в Загрузки\\LIAF.";
+            _allEntries = await Task.Run(() => _tracker.LoadAsync(forceRefresh));
+            DownloadStatusText.Text = $"{_allEntries.Count} entries · Downloads\\LIAF";
             ApplySearch();
         }
         catch (Exception ex)
         {
-            DownloadStatusText.Text = $"Не удалось загрузить базу: {ex.Message}";
+            DownloadStatusText.Text = ex.Message;
         }
     }
 
@@ -50,8 +55,9 @@ public sealed partial class DownloadsPage : Page
             _ => null
         };
 
+        var matches = XiaomiTrackerService.Search(_allEntries, SearchBox.Text, methodFilter: method);
         _results.Clear();
-        foreach (var entry in XiaomiTrackerService.Search(_allEntries, SearchBox.Text, methodFilter: method))
+        foreach (var entry in matches)
         {
             _results.Add(entry);
         }
@@ -74,7 +80,7 @@ public sealed partial class DownloadsPage : Page
         DirectUrlBox.Text = link;
         _expectedUrl = link;
         _expectedMd5 = string.IsNullOrWhiteSpace(entry.Md5) ? null : entry.Md5;
-        DownloadStatusText.Text = $"Выбрано: {entry.Name} {entry.Version} (MD5: {entry.Md5})";
+        DownloadStatusText.Text = $"{entry.Name} {entry.Version} · MD5 {entry.Md5}";
     }
 
     private async void DownloadButton_Click(object sender, RoutedEventArgs e)
@@ -82,7 +88,7 @@ public sealed partial class DownloadsPage : Page
         var url = DirectUrlBox.Text.Trim();
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
         {
-            DownloadStatusText.Text = "Укажите корректную прямую ссылку (http/https).";
+            DownloadStatusText.Text = "Invalid URL";
             return;
         }
 
@@ -92,11 +98,11 @@ public sealed partial class DownloadsPage : Page
             fileName = $"firmware_{DateTime.Now:yyyyMMdd_HHmmss}.bin";
         }
 
-        var downloadsFolder = Path.Combine(
+        var destination = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             "Downloads",
-            "LIAF");
-        var destination = Path.Combine(downloadsFolder, fileName);
+            "LIAF",
+            fileName);
 
         var expectedMd5 = string.Equals(url, _expectedUrl, StringComparison.OrdinalIgnoreCase)
             ? _expectedMd5
@@ -113,11 +119,11 @@ public sealed partial class DownloadsPage : Page
             if (p.Percentage is { } pct)
             {
                 DownloadProgressBar.Value = pct;
-                DownloadStatusText.Text = $"{mb:F1} МБ ({pct:F1}%) · {speed:F2} МБ/с → {destination}";
+                DownloadStatusText.Text = $"{mb:F1} MB ({pct:F1}%) · {speed:F2} MB/s";
             }
             else
             {
-                DownloadStatusText.Text = $"{mb:F1} МБ · {speed:F2} МБ/с → {destination}";
+                DownloadStatusText.Text = $"{mb:F1} MB · {speed:F2} MB/s";
             }
         });
 
@@ -127,24 +133,24 @@ public sealed partial class DownloadsPage : Page
 
             if (!string.IsNullOrWhiteSpace(expectedMd5))
             {
-                DownloadStatusText.Text = "Проверка контрольной суммы MD5...";
+                DownloadStatusText.Text = "Checking MD5...";
                 var ok = await DirectDownloader.VerifyMd5Async(destination, expectedMd5, _downloadCts.Token);
                 DownloadStatusText.Text = ok
-                    ? $"Готово (MD5 совпал): {destination}"
-                    : $"Внимание: MD5 не совпал! Ожидался {expectedMd5}. Файл: {destination}";
+                    ? $"Done (MD5 OK): {destination}"
+                    : $"MD5 mismatch (expected {expectedMd5}): {destination}";
             }
             else
             {
-                DownloadStatusText.Text = $"Готово: {destination}";
+                DownloadStatusText.Text = $"Done: {destination}";
             }
         }
         catch (OperationCanceledException)
         {
-            DownloadStatusText.Text = "Загрузка приостановлена (можно продолжить позже).";
+            DownloadStatusText.Text = "Paused";
         }
         catch (Exception ex)
         {
-            DownloadStatusText.Text = $"Ошибка загрузки: {ex.Message}";
+            DownloadStatusText.Text = ex.Message;
         }
         finally
         {
@@ -155,8 +161,5 @@ public sealed partial class DownloadsPage : Page
         }
     }
 
-    private void CancelDownloadButton_Click(object sender, RoutedEventArgs e)
-    {
-        _downloadCts?.Cancel();
-    }
+    private void CancelDownloadButton_Click(object sender, RoutedEventArgs e) => _downloadCts?.Cancel();
 }

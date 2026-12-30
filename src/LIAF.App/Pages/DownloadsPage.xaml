@@ -6,125 +6,72 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dl="using:LIAF.Modules.FirmwareDownloader.Models"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    NavigationCacheMode="Required"
     mc:Ignorable="d">
 
-    <Grid Padding="24,16,24,24" RowSpacing="16">
+    <Grid Padding="20,14,20,20" RowSpacing="12">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel Spacing="4">
-            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Загрузки прошивок" />
-            <TextBlock
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Style="{StaticResource BodyTextBlockStyle}"
-                Text="Прямые ссылки и официальный индекс Xiaomi / Redmi / POCO (XiaomiFirmwareUpdater/miui-updates-tracker)" />
-        </StackPanel>
-
-        <!-- Direct URL downloader card -->
         <Border
-            Grid.Row="1"
-            Padding="16"
+            Padding="14"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{ThemeResource OverlayCornerRadius}">
-            <StackPanel Spacing="12">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Скачивание по прямой ссылке (с докачкой)" />
+            <StackPanel Spacing="10">
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBox
-                        x:Name="DirectUrlBox"
-                        PlaceholderText="https://cdnorg.d.miui.com/..." />
-                    <Button
-                        x:Name="DownloadButton"
-                        Grid.Column="1"
-                        Content="Скачать"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Click="DownloadButton_Click" />
-                    <Button
-                        x:Name="CancelDownloadButton"
-                        Grid.Column="2"
-                        Content="Отмена"
-                        IsEnabled="False"
-                        Click="CancelDownloadButton_Click" />
+                    <TextBox x:Name="DirectUrlBox" PlaceholderText="Direct URL" />
+                    <Button x:Name="DownloadButton" Grid.Column="1" Content="Download" Style="{StaticResource AccentButtonStyle}" Click="DownloadButton_Click" />
+                    <Button x:Name="CancelDownloadButton" Grid.Column="2" Content="Stop" IsEnabled="False" Click="CancelDownloadButton_Click" />
                 </Grid>
-                <ProgressBar
-                    x:Name="DownloadProgressBar"
-                    Maximum="100"
-                    Minimum="0"
-                    Value="0" />
-                <TextBlock
-                    x:Name="DownloadStatusText"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource CaptionTextBlockStyle}"
-                    Text="Папка сохранения: Загрузки\LIAF" />
+                <ProgressBar x:Name="DownloadProgressBar" Maximum="100" Minimum="0" Value="0" />
+                <TextBlock x:Name="DownloadStatusText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Downloads\LIAF" />
             </StackPanel>
         </Border>
 
-        <!-- Xiaomi search controls -->
-        <Grid Grid.Row="2" ColumnSpacing="8">
+        <Grid Grid.Row="1" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="150" />
-                <ColumnDefinition Width="190" />
+                <ColumnDefinition Width="130" />
+                <ColumnDefinition Width="180" />
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBox
-                x:Name="SearchBox"
-                PlaceholderText="Поиск Xiaomi / Redmi / POCO (модель или кодовое имя, например garnet)..." />
-            <ComboBox
-                x:Name="MethodFilter"
-                Grid.Column="1"
-                HorizontalAlignment="Stretch"
-                SelectedIndex="0">
-                <ComboBoxItem Content="Все типы" />
+            <TextBox x:Name="SearchBox" PlaceholderText="Xiaomi / Redmi / POCO (model or codename)" />
+            <ComboBox x:Name="MethodFilter" Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="0">
+                <ComboBoxItem Content="All" />
                 <ComboBoxItem Content="Recovery" />
                 <ComboBoxItem Content="Fastboot" />
             </ComboBox>
-            <ComboBox
-                x:Name="MirrorSelector"
-                Grid.Column="2"
-                HorizontalAlignment="Stretch"
-                SelectedIndex="0">
+            <ComboBox x:Name="MirrorSelector" Grid.Column="2" HorizontalAlignment="Stretch" SelectedIndex="0">
                 <ComboBoxItem Content="cdnorg.d.miui.com" />
                 <ComboBoxItem Content="bigota.d.miui.com" />
                 <ComboBoxItem Content="hugeota.d.miui.com" />
                 <ComboBoxItem Content="bn.d.miui.com" />
             </ComboBox>
-            <Button
-                Grid.Column="3"
-                Content="Найти"
-                Style="{StaticResource AccentButtonStyle}"
-                Click="SearchButton_Click" />
-            <Button
-                Grid.Column="4"
-                Content="Обновить базу"
-                Click="RefreshIndexButton_Click" />
+            <Button Grid.Column="3" Content="Search" Style="{StaticResource AccentButtonStyle}" Click="SearchButton_Click" />
+            <Button Grid.Column="4" Content="Sync" Click="RefreshIndexButton_Click" />
         </Grid>
 
-        <!-- Results list -->
-        <ListView
-            x:Name="ResultsList"
-            Grid.Row="3"
-            SelectionMode="None">
+        <ListView x:Name="ResultsList" Grid.Row="2" SelectionMode="None">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="dl:XiaomiFirmwareEntry">
                     <Border
-                        Margin="0,4"
-                        Padding="16,12"
+                        Margin="0,3"
+                        Padding="14,10"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
-                        CornerRadius="{ThemeResource OverlayCornerRadius}">
+                        CornerRadius="{ThemeResource ControlCornerRadius}">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -132,33 +79,19 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="2">
-                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}">
+                                <TextBlock FontWeight="SemiBold" Text="{x:Bind Name}" />
+                                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}">
                                     <Run Text="{x:Bind Codename}" />
                                     <Run Text=" · " />
                                     <Run Text="{x:Bind Version}" />
-                                    <Run Text=" · Android " />
+                                    <Run Text=" · " />
                                     <Run Text="{x:Bind Android}" />
                                     <Run Text=" · " />
                                     <Run Text="{x:Bind Size}" />
                                 </TextBlock>
                             </StackPanel>
-                            <Border
-                                Grid.Column="1"
-                                Padding="8,4"
-                                VerticalAlignment="Center"
-                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                CornerRadius="{ThemeResource ControlCornerRadius}">
-                                <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Method}" />
-                            </Border>
-                            <Button
-                                Grid.Column="2"
-                                VerticalAlignment="Center"
-                                Content="Подставить ссылку"
-                                Tag="{x:Bind}"
-                                Click="UseFirmwareLink_Click" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Method}" />
+                            <Button Grid.Column="2" VerticalAlignment="Center" Content="Use" Tag="{x:Bind}" Click="UseFirmwareLink_Click" />
                         </Grid>
                     </Border>
                 </DataTemplate>

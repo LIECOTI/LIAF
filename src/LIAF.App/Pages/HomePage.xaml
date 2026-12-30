@@ -5,156 +5,172 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="using:LIAF.Core.Models"
+    NavigationCacheMode="Required"
     mc:Ignorable="d">
 
-    <ScrollViewer Padding="24,16,24,24">
-        <StackPanel Spacing="20">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Spacing="4">
-                    <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Устройства" />
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="Подключённые смартфоны в режимах ADB, Recovery, Sideload и Fastboot" />
-                </StackPanel>
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="8">
-                    <ProgressRing
-                        x:Name="LoadingRing"
-                        Width="20"
-                        Height="20"
-                        IsActive="False" />
-                    <Button Click="RefreshButton_Click" Style="{StaticResource AccentButtonStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon FontSize="14" Glyph="&#xE72C;" />
-                            <TextBlock Text="Обновить" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </Grid>
+    <Grid Padding="20,14,20,20" RowSpacing="14" ColumnSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
 
-            <InfoBar
-                x:Name="StatusInfoBar"
-                IsClosable="True"
-                IsOpen="False" />
+        <!-- Device Info Card -->
+        <Border
+            Padding="18"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <StackPanel Spacing="12">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Device Info" />
+                <Grid RowSpacing="8" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-            <!-- Tool status summary cards -->
-            <Grid ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Brand" />
+                    <TextBlock x:Name="ValBrand" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
-                <Border
-                    Padding="16"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{ThemeResource OverlayCornerRadius}">
-                    <StackPanel Spacing="4">
-                        <TextBlock
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="ADB" />
-                        <TextBlock
-                            x:Name="AdbPathText"
-                            FontFamily="Cascadia Mono, Consolas"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="Поиск..."
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
+                    <TextBlock Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Status" />
+                    <TextBlock x:Name="ValStatus" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
-                <Border
-                    Grid.Column="1"
-                    Padding="16"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{ThemeResource OverlayCornerRadius}">
-                    <StackPanel Spacing="4">
-                        <TextBlock
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="Fastboot" />
-                        <TextBlock
-                            x:Name="FastbootPathText"
-                            FontFamily="Cascadia Mono, Consolas"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="Поиск..."
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
-            </Grid>
+                    <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Model" />
+                    <TextBlock x:Name="ValModel" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
-            <!-- Connected devices list -->
-            <StackPanel Spacing="8">
-                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Подключённые устройства" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Bootloader" />
+                    <TextBlock x:Name="ValBl" Grid.Row="1" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
-                <ListView
-                    x:Name="DevicesList"
-                    SelectionMode="None">
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="models:DeviceInfo">
-                            <Border
-                                Margin="0,4"
-                                Padding="16,12"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="{ThemeResource OverlayCornerRadius}">
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <FontIcon
-                                        VerticalAlignment="Center"
-                                        FontSize="24"
-                                        Glyph="&#xE8EA;" />
-                                    <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock
-                                            FontFamily="Cascadia Mono, Consolas"
-                                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                                            Text="{x:Bind Serial}" />
-                                        <TextBlock
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind Model}" />
-                                    </StackPanel>
-                                    <Border
-                                        Grid.Column="2"
-                                        Padding="10,4"
-                                        VerticalAlignment="Center"
-                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                        CornerRadius="{ThemeResource ControlCornerRadius}">
-                                        <TextBlock
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind Mode}" />
-                                    </Border>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
+                    <TextBlock Grid.Row="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Code" />
+                    <TextBlock x:Name="ValCode" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
-                <TextBlock
-                    x:Name="EmptyStateText"
-                    Margin="0,12"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Устройства не найдены. Подключите телефон по USB, включите отладку по USB или переведите в Fastboot, затем нажмите «Обновить»."
-                    Visibility="Collapsed" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="A/B Slot" />
+                    <TextBlock x:Name="ValSlot" Grid.Row="2" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
+
+                    <TextBlock Grid.Row="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Android" />
+                    <TextBlock x:Name="ValAndroid" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Platform" />
+                    <TextBlock x:Name="ValPlatform" Grid.Row="3" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
+
+                    <TextBlock Grid.Row="4" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Serial" />
+                    <TextBlock x:Name="ValSerial" Grid.Row="4" Grid.Column="1" HorizontalAlignment="Right" FontFamily="Cascadia Mono, Consolas" Text="—" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Build" />
+                    <TextBlock x:Name="ValBuild" Grid.Row="4" Grid.Column="3" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Text="—" />
+                </Grid>
             </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+        </Border>
+
+        <!-- Choose Device Card -->
+        <Border
+            Grid.Column="1"
+            Padding="18"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <StackPanel Spacing="12">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Choose Device" />
+                <ComboBox
+                    x:Name="DeviceCombo"
+                    HorizontalAlignment="Stretch"
+                    PlaceholderText="No device"
+                    SelectionChanged="DeviceCombo_SelectionChanged" />
+                <Button HorizontalAlignment="Stretch" Click="Refresh_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <FontIcon FontSize="14" Glyph="&#xE72C;" />
+                        <TextBlock Text="Refresh" />
+                    </StackPanel>
+                </Button>
+                <ProgressRing
+                    x:Name="LoadingRing"
+                    Width="20"
+                    Height="20"
+                    HorizontalAlignment="Center"
+                    IsActive="False" />
+            </StackPanel>
+        </Border>
+
+        <!-- Reboot To Card -->
+        <Border
+            Grid.Row="1"
+            Padding="18"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <StackPanel Spacing="12">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Reboot to" />
+                <Grid ColumnSpacing="8" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Button HorizontalAlignment="Stretch" Content="System" Tag="system" Click="Reboot_Click" />
+                    <Button Grid.Column="1" HorizontalAlignment="Stretch" Content="Recovery" Tag="recovery" Click="Reboot_Click" />
+                    <Button Grid.Column="2" HorizontalAlignment="Stretch" Content="Bootloader" Tag="bootloader" Click="Reboot_Click" />
+                    <Button Grid.Row="1" HorizontalAlignment="Stretch" Content="Fastbootd" Tag="fastboot" Click="Reboot_Click" />
+                    <Button Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Content="Sideload" Tag="sideload" Click="Reboot_Click" />
+                    <Button Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch" Content="EDL (9008)" Tag="edl" Click="Reboot_Click" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Quick Actions Card -->
+        <Border
+            Grid.Row="1"
+            Grid.Column="1"
+            Padding="18"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <StackPanel Spacing="10">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Quick Actions" />
+                <Button HorizontalAlignment="Stretch" Content="Install APK" Click="InstallApk_Click" />
+                <Button HorizontalAlignment="Stretch" Content="Sideload ZIP" Click="Sideload_Click" />
+                <Button HorizontalAlignment="Stretch" Content="getvar all" Click="GetVarAll_Click" />
+            </StackPanel>
+        </Border>
+
+        <!-- Compact Log Card -->
+        <Border
+            Grid.Row="2"
+            Grid.ColumnSpan="2"
+            Padding="12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <ScrollViewer x:Name="LogScroll" VerticalScrollBarVisibility="Auto">
+                <TextBlock
+                    x:Name="LogText"
+                    FontFamily="Cascadia Mono, Consolas"
+                    FontSize="12"
+                    IsTextSelectionEnabled="True"
+                    Text="Ready."
+                    TextWrapping="Wrap" />
+            </ScrollViewer>
+        </Border>
+    </Grid>
 </Page>

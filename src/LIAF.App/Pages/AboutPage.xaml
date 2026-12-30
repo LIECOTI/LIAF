@@ -5,32 +5,20 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    NavigationCacheMode="Required"
     mc:Ignorable="d">
 
-    <ScrollViewer Padding="24,16,24,24">
-        <StackPanel Spacing="16">
-            <StackPanel Spacing="4">
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="О программе" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="LIAF — бесплатная open-source утилита для Windows (C# .NET 10 + WinUI 3), лицензия GPL-3.0" />
+    <ScrollViewer Padding="20,14,20,20">
+        <Border
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <StackPanel Spacing="6">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="LIAF · GPL-3.0" />
+                <TextBlock Margin="0,6,0,0" FontFamily="Cascadia Mono, Consolas" FontSize="12" IsTextSelectionEnabled="True" Text="Uotan-Dev/UotanToolboxNT (GPL-3.0)&#x0a;XiaomiFirmwareUpdater/miui-updates-tracker (GPL-3.0)&#x0a;Samsung-Loki/Thor (MPL-2.0) / SharpOdinClient (GPL-3.0)&#x0a;bkerler/edl (GPL-3.0)&#x0a;bkerler/mtkclient (GPL-3.0)" />
             </StackPanel>
-
-            <Border
-                Padding="16"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{ThemeResource OverlayCornerRadius}">
-                <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Открытые проекты и источники данных" />
-                    <TextBlock Text="• Uotan-Dev/UotanToolboxNT (GPL-3.0)" />
-                    <TextBlock Text="• XiaomiFirmwareUpdater/miui-updates-tracker (GPL-3.0)" />
-                    <TextBlock Text="• Samsung-Loki/Thor (MPL-2.0) / SharpOdinClient (GPL-3.0)" />
-                    <TextBlock Text="• bkerler/edl (GPL-3.0) и bkerler/mtkclient (GPL-3.0)" />
-                </StackPanel>
-            </Border>
-        </StackPanel>
+        </Border>
     </ScrollViewer>
 </Page>

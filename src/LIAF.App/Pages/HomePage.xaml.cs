@@ -1,6 +1,6 @@
-using System.Collections.ObjectModel;
-using LIAF.Core.Models;
+using System.Text;
 using LIAF.Modules.AdbFastboot;
+using LIAF_App.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -8,59 +8,138 @@ namespace LIAF_App.Pages;
 
 public sealed partial class HomePage : Page
 {
-    private readonly AdbService _adb = new();
-    private readonly FastbootService _fastboot = new();
-    private readonly ObservableCollection<DeviceInfo> _devices = [];
+    private readonly StringBuilder _log = new();
+    private bool _initialized;
 
     public HomePage()
     {
         InitializeComponent();
-        DevicesList.ItemsSource = _devices;
-        AdbPathText.Text = _adb.AdbPath;
-        FastbootPathText.Text = _fastboot.FastbootPath;
-        Loaded += async (_, _) => await RefreshDevicesAsync();
+        AppState.StateChanged += () => DispatcherQueue.TryEnqueue(ApplySnapshot);
+        Loaded += async (_, _) =>
+        {
+            if (!_initialized)
+            {
+                _initialized = true;
+                await RefreshAsync();
+            }
+        };
     }
 
-    private async void RefreshButton_Click(object sender, RoutedEventArgs e)
+    private void AppendLog(string line)
     {
-        await RefreshDevicesAsync();
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            _log.AppendLine($"[{DateTime.Now:HH:mm:ss}] {line}");
+            LogText.Text = _log.ToString();
+            LogScroll.ChangeView(null, LogScroll.ScrollableHeight, null);
+        });
     }
 
-    private async Task RefreshDevicesAsync()
+    private void ApplySnapshot()
+    {
+        var s = AppState.CurrentSnapshot;
+        ValBrand.Text = s.Brand;
+        ValStatus.Text = s.Status;
+        ValModel.Text = s.Model;
+        ValBl.Text = s.Bootloader;
+        ValCode.Text = s.CodeName;
+        ValSlot.Text = s.Slot;
+        ValAndroid.Text = s.AndroidVersion;
+        ValPlatform.Text = s.Platform;
+        ValSerial.Text = s.Serial ?? "—";
+        ValBuild.Text = s.BuildVersion;
+
+        DeviceCombo.Items.Clear();
+        var selIdx = -1;
+        for (var i = 0; i < AppState.Devices.Count; i++)
+        {
+            var d = AppState.Devices[i];
+            DeviceCombo.Items.Add(new ComboBoxItem { Content = $"{d.Serial} ({d.Mode})", Tag = d.Serial });
+            if (d.Serial == AppState.SelectedSerial)
+            {
+                selIdx = i;
+            }
+        }
+        DeviceCombo.SelectedIndex = selIdx;
+    }
+
+    private async Task RefreshAsync()
     {
         LoadingRing.IsActive = true;
-        StatusInfoBar.IsOpen = false;
-        _devices.Clear();
-
         try
         {
-            var adbTask = _adb.GetDevicesAsync();
-            var fastbootTask = _fastboot.GetDevicesAsync();
-            await Task.WhenAll(adbTask, fastbootTask);
-
-            foreach (var device in adbTask.Result)
-            {
-                _devices.Add(device);
-            }
-
-            foreach (var device in fastbootTask.Result)
-            {
-                _devices.Add(device);
-            }
-
-            EmptyStateText.Visibility = _devices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            await AppState.RefreshAsync();
         }
         catch (Exception ex)
         {
-            StatusInfoBar.Severity = InfoBarSeverity.Error;
-            StatusInfoBar.Title = "Ошибка опроса устройств";
-            StatusInfoBar.Message = ex.Message;
-            StatusInfoBar.IsOpen = true;
-            EmptyStateText.Visibility = Visibility.Visible;
+            AppendLog(ex.Message);
         }
         finally
         {
             LoadingRing.IsActive = false;
         }
+    }
+
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
+
+    private void DeviceCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DeviceCombo.SelectedItem is ComboBoxItem { Tag: string serial })
+        {
+            AppState.SelectedSerial = serial;
+        }
+    }
+
+    private async void Reboot_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string tag })
+        {
+            return;
+        }
+
+        var target = tag switch
+        {
+            "recovery" => AdbRebootTarget.Recovery,
+            "bootloader" => AdbRebootTarget.Bootloader,
+            "fastboot" => AdbRebootTarget.Fastboot,
+            "sideload" => AdbRebootTarget.Sideload,
+            "edl" => AdbRebootTarget.Edl,
+            _ => AdbRebootTarget.System
+        };
+
+        AppendLog($"> adb reboot {tag}");
+        var res = await AppState.Adb.RebootAsync(AppState.SelectedSerial, target, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
+    }
+
+    private async void InstallApk_Click(object sender, RoutedEventArgs e)
+    {
+        var path = await FilePickerHelper.PickSingleFileAsync(".apk");
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+        AppendLog($"> adb install -r {path}");
+        var res = await AppState.Adb.InstallApkAsync(AppState.SelectedSerial, path, false, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
+    }
+
+    private async void Sideload_Click(object sender, RoutedEventArgs e)
+    {
+        var path = await FilePickerHelper.PickSingleFileAsync(".zip");
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+        AppendLog($"> adb sideload {path}");
+        var res = await AppState.Adb.SideloadAsync(AppState.SelectedSerial, path, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
+    }
+
+    private async void GetVarAll_Click(object sender, RoutedEventArgs e)
+    {
+        AppendLog("> fastboot getvar all");
+        var res = await AppState.Fastboot.GetVarAllAsync(AppState.SelectedSerial, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
     }
 }

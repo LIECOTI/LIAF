@@ -5,9 +5,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    NavigationCacheMode="Required"
     mc:Ignorable="d">
 
-    <Grid Padding="24,16,24,24" RowSpacing="16">
+    <Grid Padding="20,14,20,20" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -15,37 +16,114 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="260" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Spacing="4">
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="ADB и Fastboot" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Быстрая перезагрузка, установка APK / sideload, прошивка разделов и выполнение команд" />
-            </StackPanel>
-            <ComboBox
-                x:Name="DeviceSelector"
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Stretch"
-                PlaceholderText="Устройство: авто" />
-            <Button
-                Grid.Column="2"
-                VerticalAlignment="Center"
-                Click="RefreshDevices_Click">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon FontSize="14" Glyph="&#xE72C;" />
-                    <TextBlock Text="Обновить" />
-                </StackPanel>
-            </Button>
-        </Grid>
+        <!-- Preset Partition Flash (Uotan-style 2-column rows) -->
+        <Border
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <StackPanel Spacing="10">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Preset Partition Flash" />
+                <Grid ColumnSpacing="16" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-        <!-- Quick actions card -->
+                    <!-- boot -->
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="82" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Text="boot" />
+                        <TextBox x:Name="BoxBoot" Grid.Column="1" />
+                        <Button Grid.Column="2" Content="File" Tag="boot" Click="PickPreset_Click" />
+                        <Button Grid.Column="3" Content="Flash" Tag="boot" Click="FlashPreset_Click" />
+                    </Grid>
+
+                    <!-- init_boot -->
+                    <Grid Grid.Column="1" ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="82" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Text="init_boot" />
+                        <TextBox x:Name="BoxInitBoot" Grid.Column="1" />
+                        <Button Grid.Column="2" Content="File" Tag="init_boot" Click="PickPreset_Click" />
+                        <Button Grid.Column="3" Content="Flash" Tag="init_boot" Click="FlashPreset_Click" />
+                    </Grid>
+
+                    <!-- recovery -->
+                    <Grid Grid.Row="1" ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="82" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Text="recovery" />
+                        <TextBox x:Name="BoxRecovery" Grid.Column="1" />
+                        <Button Grid.Column="2" Content="File" Tag="recovery" Click="PickPreset_Click" />
+                        <Button Grid.Column="3" Content="Flash" Tag="recovery" Click="FlashPreset_Click" />
+                    </Grid>
+
+                    <!-- vendor_boot -->
+                    <Grid Grid.Row="1" Grid.Column="1" ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="82" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Text="vendor_boot" />
+                        <TextBox x:Name="BoxVendorBoot" Grid.Column="1" />
+                        <Button Grid.Column="2" Content="File" Tag="vendor_boot" Click="PickPreset_Click" />
+                        <Button Grid.Column="3" Content="Flash" Tag="vendor_boot" Click="FlashPreset_Click" />
+                    </Grid>
+
+                    <!-- dtbo -->
+                    <Grid Grid.Row="2" ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="82" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Text="dtbo" />
+                        <TextBox x:Name="BoxDtbo" Grid.Column="1" />
+                        <Button Grid.Column="2" Content="File" Tag="dtbo" Click="PickPreset_Click" />
+                        <Button Grid.Column="3" Content="Flash" Tag="dtbo" Click="FlashPreset_Click" />
+                    </Grid>
+
+                    <!-- vbmeta -->
+                    <Grid Grid.Row="2" Grid.Column="1" ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="82" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Text="vbmeta" />
+                        <TextBox x:Name="BoxVbmeta" Grid.Column="1" />
+                        <Button Grid.Column="2" Content="File" Tag="vbmeta" Click="PickPreset_Click" />
+                        <Button Grid.Column="3" Content="Flash" Tag="vbmeta" Click="FlashPreset_Click" />
+                    </Grid>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Custom Partition Flash -->
         <Border
             Grid.Row="1"
             Padding="16"
@@ -53,76 +131,35 @@
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{ThemeResource OverlayCornerRadius}">
-            <StackPanel Spacing="12">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Перезагрузка и файлы (ADB)" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Система" Tag="system" Click="AdbReboot_Click" />
-                    <Button Content="Recovery" Tag="recovery" Click="AdbReboot_Click" />
-                    <Button Content="Bootloader" Tag="bootloader" Click="AdbReboot_Click" />
-                    <Button Content="Fastbootd" Tag="fastboot" Click="AdbReboot_Click" />
-                    <Button Content="Sideload" Tag="sideload" Click="AdbReboot_Click" />
-                    <Button Content="EDL" Tag="edl" Click="AdbReboot_Click" />
-                    <Button Content="Установить APK..." Click="InstallApk_Click" />
-                    <Button Content="Sideload ZIP..." Click="SideloadZip_Click" />
-                </StackPanel>
-
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Действия и прошивка разделов (Fastboot)" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="getvar all" Click="FastbootGetVarAll_Click" />
-                    <Button Content="Reboot System" Tag="system" Click="FastbootReboot_Click" />
-                    <Button Content="Reboot Bootloader" Tag="bootloader" Click="FastbootReboot_Click" />
-                    <Button Content="Reboot Fastbootd" Tag="fastbootd" Click="FastbootReboot_Click" />
-                    <Button Content="Reboot Recovery" Tag="recovery" Click="FastbootReboot_Click" />
-                </StackPanel>
-
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <ComboBox
-                        x:Name="PartitionSelector"
-                        HorizontalAlignment="Stretch"
-                        IsEditable="True"
-                        PlaceholderText="Раздел (boot, recovery...)"
-                        SelectedIndex="0">
-                        <ComboBoxItem Content="boot" />
-                        <ComboBoxItem Content="init_boot" />
-                        <ComboBoxItem Content="recovery" />
-                        <ComboBoxItem Content="dtbo" />
-                        <ComboBoxItem Content="vbmeta" />
-                        <ComboBoxItem Content="vendor_boot" />
-                    </ComboBox>
-                    <Button
-                        Grid.Column="1"
-                        Content="Flash .img..."
-                        Style="{StaticResource AccentButtonStyle}"
-                        Click="FastbootFlash_Click" />
-                    <Button
-                        Grid.Column="2"
-                        Content="Boot .img..."
-                        Click="FastbootBootImage_Click" />
-                    <Button
-                        Grid.Column="3"
-                        Content="Erase раздел"
-                        Click="FastbootErase_Click" />
-                </Grid>
-            </StackPanel>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Content="File" Click="PickCustom_Click" />
+                <TextBox x:Name="CustomFileBox" Grid.Column="1" PlaceholderText="Image path (.img / .bin)" />
+                <TextBox x:Name="CustomPartBox" Grid.Column="2" PlaceholderText="Partition" />
+                <Button Grid.Column="3" Content="Flash" Style="{StaticResource AccentButtonStyle}" Click="FlashCustom_Click" />
+                <Button Grid.Column="4" Content="Boot" Click="BootCustom_Click" />
+                <Button Grid.Column="5" Content="Erase" Click="EraseCustom_Click" />
+            </Grid>
         </Border>
 
-        <!-- Custom command runner -->
+        <!-- Command Bar -->
         <Border
             Grid.Row="2"
-            Padding="16"
+            Padding="12"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{ThemeResource OverlayCornerRadius}">
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="105" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -132,27 +169,14 @@
                     <ComboBoxItem Content="adb" />
                     <ComboBoxItem Content="fastboot" />
                 </ComboBox>
-                <TextBox
-                    x:Name="CommandInput"
-                    Grid.Column="1"
-                    PlaceholderText="Например: shell getprop ro.product.model или devices" />
-                <Button
-                    Grid.Column="2"
-                    Content="Выполнить"
-                    Style="{StaticResource AccentButtonStyle}"
-                    Click="RunCommand_Click" />
-                <Button
-                    Grid.Column="3"
-                    Content="Копировать лог"
-                    Click="CopyLog_Click" />
-                <Button
-                    Grid.Column="4"
-                    Content="Очистить"
-                    Click="ClearLog_Click" />
+                <TextBox x:Name="CommandInput" Grid.Column="1" PlaceholderText="Command" />
+                <Button Grid.Column="2" Content="Run" Style="{StaticResource AccentButtonStyle}" Click="RunCommand_Click" />
+                <Button Grid.Column="3" Content="Copy" Click="CopyLog_Click" />
+                <Button Grid.Column="4" Content="Clear" Click="ClearLog_Click" />
             </Grid>
         </Border>
 
-        <!-- Live monospace log console -->
+        <!-- Log -->
         <Border
             Grid.Row="3"
             Padding="12"
@@ -166,7 +190,7 @@
                     FontFamily="Cascadia Mono, Consolas"
                     FontSize="12"
                     IsTextSelectionEnabled="True"
-                    Text="Готов к работе."
+                    Text="Ready."
                     TextWrapping="Wrap" />
             </ScrollViewer>
         </Border>

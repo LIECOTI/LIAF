@@ -1,5 +1,4 @@
 using System.Text;
-using LIAF.Modules.AdbFastboot;
 using LIAF_App.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -9,16 +8,11 @@ namespace LIAF_App.Pages;
 
 public sealed partial class AdbFastbootPage : Page
 {
-    private const string AutoDeviceLabel = "Авто (единственное)";
-
-    private readonly AdbService _adb = new();
-    private readonly FastbootService _fastboot = new();
     private readonly StringBuilder _log = new();
 
     public AdbFastbootPage()
     {
         InitializeComponent();
-        Loaded += async (_, _) => await RefreshDevicesAsync();
     }
 
     private void AppendLog(string line)
@@ -31,66 +25,16 @@ public sealed partial class AdbFastbootPage : Page
         });
     }
 
-    private string? GetSelectedSerial()
+    private TextBox? GetPresetBox(string partition) => partition switch
     {
-        if (DeviceSelector.SelectedItem is ComboBoxItem { Tag: string serial } &&
-            !string.IsNullOrWhiteSpace(serial))
-        {
-            return serial;
-        }
-
-        return null;
-    }
-
-    private async Task RefreshDevicesAsync()
-    {
-        var previousSerial = GetSelectedSerial();
-        DeviceSelector.Items.Clear();
-        DeviceSelector.Items.Add(new ComboBoxItem { Content = AutoDeviceLabel, Tag = string.Empty });
-
-        try
-        {
-            var adbTask = _adb.GetDevicesAsync();
-            var fastbootTask = _fastboot.GetDevicesAsync();
-            await Task.WhenAll(adbTask, fastbootTask);
-
-            var selectedIndex = 0;
-            foreach (var device in adbTask.Result.Concat(fastbootTask.Result))
-            {
-                var label = string.IsNullOrWhiteSpace(device.Model)
-                    ? $"{device.Serial} ({device.Mode})"
-                    : $"{device.Model} — {device.Serial} ({device.Mode})";
-
-                DeviceSelector.Items.Add(new ComboBoxItem { Content = label, Tag = device.Serial });
-                if (previousSerial is not null && device.Serial == previousSerial)
-                {
-                    selectedIndex = DeviceSelector.Items.Count - 1;
-                }
-            }
-
-            DeviceSelector.SelectedIndex = selectedIndex;
-        }
-        catch (Exception ex)
-        {
-            DeviceSelector.SelectedIndex = 0;
-            AppendLog($"Ошибка обновления списка устройств: {ex.Message}");
-        }
-    }
-
-    private async void RefreshDevices_Click(object sender, RoutedEventArgs e)
-    {
-        await RefreshDevicesAsync();
-    }
-
-    private string GetSelectedPartition()
-    {
-        if (!string.IsNullOrWhiteSpace(PartitionSelector.Text))
-        {
-            return PartitionSelector.Text.Trim();
-        }
-
-        return (PartitionSelector.SelectedItem as ComboBoxItem)?.Content?.ToString()?.Trim() ?? string.Empty;
-    }
+        "boot" => BoxBoot,
+        "init_boot" => BoxInitBoot,
+        "recovery" => BoxRecovery,
+        "vendor_boot" => BoxVendorBoot,
+        "dtbo" => BoxDtbo,
+        "vbmeta" => BoxVbmeta,
+        _ => null
+    };
 
     private async Task<bool> ConfirmAsync(string title, string content, string primaryButtonText)
     {
@@ -99,7 +43,7 @@ public sealed partial class AdbFastbootPage : Page
             Title = title,
             Content = content,
             PrimaryButtonText = primaryButtonText,
-            CloseButtonText = "Отмена",
+            CloseButtonText = "Cancel",
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot
         };
@@ -107,168 +51,105 @@ public sealed partial class AdbFastbootPage : Page
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 
-    private void CopyLog_Click(object sender, RoutedEventArgs e)
+    private async void PickPreset_Click(object sender, RoutedEventArgs e)
     {
-        var package = new DataPackage();
-        package.SetText(LogOutput.Text);
-        Clipboard.SetContent(package);
-        AppendLog("Лог скопирован в буфер обмена.");
-    }
-
-    private void ClearLog_Click(object sender, RoutedEventArgs e)
-    {
-        _log.Clear();
-        LogOutput.Text = "Лог очищен.";
-    }
-
-    private async void AdbReboot_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { Tag: string tag })
+        if (sender is not Button { Tag: string part } || GetPresetBox(part) is not { } box)
         {
-            return;
-        }
-
-        var target = tag switch
-        {
-            "recovery" => AdbRebootTarget.Recovery,
-            "bootloader" => AdbRebootTarget.Bootloader,
-            "fastboot" => AdbRebootTarget.Fastboot,
-            "sideload" => AdbRebootTarget.Sideload,
-            "edl" => AdbRebootTarget.Edl,
-            _ => AdbRebootTarget.System
-        };
-
-        var serial = GetSelectedSerial();
-        AppendLog($"> adb {(serial is null ? "" : $"-s {serial} ")}reboot {tag}");
-        var result = await _adb.RebootAsync(serial, target, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode})");
-    }
-
-    private async void InstallApk_Click(object sender, RoutedEventArgs e)
-    {
-        var path = await FilePickerHelper.PickSingleFileAsync(".apk");
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return;
-        }
-
-        var serial = GetSelectedSerial();
-        AppendLog($"> adb {(serial is null ? "" : $"-s {serial} ")}install -r {path}");
-        var result = await _adb.InstallApkAsync(serial, path, allowDowngrade: false, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode})");
-    }
-
-    private async void SideloadZip_Click(object sender, RoutedEventArgs e)
-    {
-        var path = await FilePickerHelper.PickSingleFileAsync(".zip");
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return;
-        }
-
-        var serial = GetSelectedSerial();
-        AppendLog($"> adb {(serial is null ? "" : $"-s {serial} ")}sideload {path}");
-        var result = await _adb.SideloadAsync(serial, path, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode})");
-    }
-
-    private async void FastbootReboot_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { Tag: string tag })
-        {
-            return;
-        }
-
-        var target = tag switch
-        {
-            "bootloader" => FastbootRebootTarget.Bootloader,
-            "fastbootd" => FastbootRebootTarget.Fastbootd,
-            "recovery" => FastbootRebootTarget.Recovery,
-            _ => FastbootRebootTarget.System
-        };
-
-        var serial = GetSelectedSerial();
-        AppendLog($"> fastboot {(serial is null ? "" : $"-s {serial} ")}reboot {tag}");
-        var result = await _fastboot.RebootAsync(serial, target, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode})");
-    }
-
-    private async void FastbootGetVarAll_Click(object sender, RoutedEventArgs e)
-    {
-        var serial = GetSelectedSerial();
-        AppendLog($"> fastboot {(serial is null ? "" : $"-s {serial} ")}getvar all");
-        var result = await _fastboot.GetVarAllAsync(serial, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode})");
-    }
-
-    private async void FastbootFlash_Click(object sender, RoutedEventArgs e)
-    {
-        var partition = GetSelectedPartition();
-        if (string.IsNullOrWhiteSpace(partition))
-        {
-            AppendLog("Укажите имя раздела.");
             return;
         }
 
         var path = await FilePickerHelper.PickSingleFileAsync(".img", ".bin");
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            box.Text = path;
+        }
+    }
+
+    private async void FlashPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string part } || GetPresetBox(part) is not { } box)
+        {
+            return;
+        }
+
+        var path = box.Text.Trim();
         if (string.IsNullOrWhiteSpace(path))
         {
             return;
         }
 
-        var confirmed = await ConfirmAsync(
-            "Подтверждение прошивки",
-            $"Прошить раздел '{partition}' файлом:\n{path}?",
-            "Прошить");
-        if (!confirmed)
+        if (!await ConfirmAsync("Flash", $"Flash '{part}'?\n{path}", "Flash"))
         {
-            AppendLog("Прошивка отменена.");
             return;
         }
 
-        var serial = GetSelectedSerial();
-        AppendLog($"> fastboot {(serial is null ? "" : $"-s {serial} ")}flash {partition} {path}");
-        var result = await _fastboot.FlashPartitionAsync(serial, partition, path, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode})");
+        AppendLog($"> fastboot flash {part} {path}");
+        var res = await AppState.Fastboot.FlashPartitionAsync(AppState.SelectedSerial, part, path, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
     }
 
-    private async void FastbootBootImage_Click(object sender, RoutedEventArgs e)
+    private async void PickCustom_Click(object sender, RoutedEventArgs e)
     {
-        var path = await FilePickerHelper.PickSingleFileAsync(".img");
+        var path = await FilePickerHelper.PickSingleFileAsync(".img", ".bin");
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            CustomFileBox.Text = path;
+        }
+    }
+
+    private async void FlashCustom_Click(object sender, RoutedEventArgs e)
+    {
+        var part = CustomPartBox.Text.Trim();
+        var path = CustomFileBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(part) || string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        if (!await ConfirmAsync("Flash", $"Flash '{part}'?\n{path}", "Flash"))
+        {
+            return;
+        }
+
+        AppendLog($"> fastboot flash {part} {path}");
+        var res = await AppState.Fastboot.FlashPartitionAsync(AppState.SelectedSerial, part, path, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
+    }
+
+    private async void BootCustom_Click(object sender, RoutedEventArgs e)
+    {
+        var path = CustomFileBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(path))
         {
-            return;
+            path = await FilePickerHelper.PickSingleFileAsync(".img") ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return;
+            }
+            CustomFileBox.Text = path;
         }
 
-        var serial = GetSelectedSerial();
-        AppendLog($"> fastboot {(serial is null ? "" : $"-s {serial} ")}boot {path}");
-        var result = await _fastboot.BootImageAsync(serial, path, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode})");
+        AppendLog($"> fastboot boot {path}");
+        var res = await AppState.Fastboot.BootImageAsync(AppState.SelectedSerial, path, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
     }
 
-    private async void FastbootErase_Click(object sender, RoutedEventArgs e)
+    private async void EraseCustom_Click(object sender, RoutedEventArgs e)
     {
-        var partition = GetSelectedPartition();
-        if (string.IsNullOrWhiteSpace(partition))
+        var part = CustomPartBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(part))
         {
-            AppendLog("Укажите имя раздела.");
             return;
         }
 
-        var confirmed = await ConfirmAsync(
-            "Подтверждение очистки раздела",
-            $"Вы действительно хотите стереть раздел '{partition}'? Это действие необратимо.",
-            "Стереть");
-        if (!confirmed)
+        if (!await ConfirmAsync("Erase", $"Erase '{part}'?", "Erase"))
         {
-            AppendLog("Очистка отменена.");
             return;
         }
 
-        var serial = GetSelectedSerial();
-        AppendLog($"> fastboot {(serial is null ? "" : $"-s {serial} ")}erase {partition}");
-        var result = await _fastboot.ErasePartitionAsync(serial, partition, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode})");
+        AppendLog($"> fastboot erase {part}");
+        var res = await AppState.Fastboot.ErasePartitionAsync(AppState.SelectedSerial, part, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode}");
     }
 
     private async void RunCommand_Click(object sender, RoutedEventArgs e)
@@ -281,12 +162,23 @@ public sealed partial class AdbFastbootPage : Page
 
         var args = raw.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var isFastboot = ToolSelector.SelectedIndex == 1;
-        var serial = GetSelectedSerial();
+        AppendLog($"> {(isFastboot ? "fastboot" : "adb")} {raw}");
+        var res = isFastboot
+            ? await AppState.Fastboot.RunAsync(AppState.SelectedSerial, args, AppendLog, AppendLog)
+            : await AppState.Adb.RunAsync(AppState.SelectedSerial, args, AppendLog, AppendLog);
+        AppendLog($"Exit {res.ExitCode} ({res.Duration.TotalMilliseconds:F0} ms)");
+    }
 
-        AppendLog($"> {(isFastboot ? "fastboot" : "adb")} {(serial is null ? "" : $"-s {serial} ")}{raw}");
-        var result = isFastboot
-            ? await _fastboot.RunAsync(serial, args, AppendLog, AppendLog)
-            : await _adb.RunAsync(serial, args, AppendLog, AppendLog);
-        AppendLog($"Завершено (код {result.ExitCode}, {result.Duration.TotalMilliseconds:F0} мс)");
+    private void CopyLog_Click(object sender, RoutedEventArgs e)
+    {
+        var pkg = new DataPackage();
+        pkg.SetText(LogOutput.Text);
+        Clipboard.SetContent(pkg);
+    }
+
+    private void ClearLog_Click(object sender, RoutedEventArgs e)
+    {
+        _log.Clear();
+        LogOutput.Text = "Ready.";
     }
 }
