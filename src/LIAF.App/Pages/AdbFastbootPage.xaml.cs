@@ -1,5 +1,6 @@
 using System.Text;
 using LIAF.Modules.AdbFastboot;
+using LIAF_App.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -51,6 +52,32 @@ public sealed partial class AdbFastbootPage : Page
 
         AppendLog($"> adb reboot {tag}");
         var result = await _adb.RebootAsync(null, target, AppendLog, AppendLog);
+        AppendLog($"Завершено (код {result.ExitCode})");
+    }
+
+    private async void InstallApk_Click(object sender, RoutedEventArgs e)
+    {
+        var path = await FilePickerHelper.PickSingleFileAsync(".apk");
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        AppendLog($"> adb install -r {path}");
+        var result = await _adb.InstallApkAsync(null, path, allowDowngrade: false, AppendLog, AppendLog);
+        AppendLog($"Завершено (код {result.ExitCode})");
+    }
+
+    private async void SideloadZip_Click(object sender, RoutedEventArgs e)
+    {
+        var path = await FilePickerHelper.PickSingleFileAsync(".zip");
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        AppendLog($"> adb sideload {path}");
+        var result = await _adb.SideloadAsync(null, path, AppendLog, AppendLog);
         AppendLog($"Завершено (код {result.ExitCode})");
     }
 

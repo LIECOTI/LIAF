@@ -1,5 +1,6 @@
 using System.Text;
 using LIAF.Modules.ProtocolCli;
+using LIAF_App.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -26,6 +27,16 @@ public sealed partial class EdlPage : Page
             LogOutput.Text = _log.ToString();
             LogScrollViewer.ChangeView(null, LogScrollViewer.ScrollableHeight, null);
         });
+    }
+
+    private async void BrowseLoader_Click(object sender, RoutedEventArgs e)
+    {
+        var path = await FilePickerHelper.PickSingleFileAsync(".elf", ".mbn", ".bin");
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            LoaderPathBox.Text = path;
+            AppendLog($"Выбран лоадер: {path}");
+        }
     }
 
     private void ClearLog_Click(object sender, RoutedEventArgs e)

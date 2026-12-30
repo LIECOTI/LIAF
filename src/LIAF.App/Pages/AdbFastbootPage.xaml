@@ -20,10 +20,10 @@
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource BodyTextBlockStyle}"
-                Text="Быстрая перезагрузка, выполнение команд и прошивка разделов" />
+                Text="Быстрая перезагрузка, установка APK / sideload, выполнение команд и прошивка разделов" />
         </StackPanel>
 
-        <!-- Quick reboot actions card -->
+        <!-- Quick actions card -->
         <Border
             Grid.Row="1"
             Padding="16"
@@ -32,7 +32,7 @@
             BorderThickness="1"
             CornerRadius="{ThemeResource OverlayCornerRadius}">
             <StackPanel Spacing="12">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Перезагрузка (ADB)" />
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Перезагрузка и файлы (ADB)" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="Система" Tag="system" Click="AdbReboot_Click" />
                     <Button Content="Recovery" Tag="recovery" Click="AdbReboot_Click" />
@@ -40,6 +40,8 @@
                     <Button Content="Fastbootd" Tag="fastboot" Click="AdbReboot_Click" />
                     <Button Content="Sideload" Tag="sideload" Click="AdbReboot_Click" />
                     <Button Content="EDL" Tag="edl" Click="AdbReboot_Click" />
+                    <Button Content="Установить APK..." Click="InstallApk_Click" />
+                    <Button Content="Sideload ZIP..." Click="SideloadZip_Click" />
                 </StackPanel>
                 <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Действия (Fastboot)" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
