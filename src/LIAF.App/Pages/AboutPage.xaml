@@ -9,16 +9,38 @@
     mc:Ignorable="d">
 
     <ScrollViewer Padding="20,14,20,20">
-        <Border
-            Padding="16"
-            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="1"
-            CornerRadius="{ThemeResource OverlayCornerRadius}">
-            <StackPanel Spacing="6">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="LIAF · GPL-3.0" />
-                <TextBlock Margin="0,6,0,0" FontFamily="Cascadia Mono, Consolas" FontSize="12" IsTextSelectionEnabled="True" Text="Uotan-Dev/UotanToolboxNT (GPL-3.0)&#x0a;XiaomiFirmwareUpdater/miui-updates-tracker (GPL-3.0)&#x0a;Samsung-Loki/Thor (MPL-2.0) / SharpOdinClient (GPL-3.0)&#x0a;bkerler/edl (GPL-3.0)&#x0a;bkerler/mtkclient (GPL-3.0)" />
-            </StackPanel>
-        </Border>
+        <StackPanel Spacing="12">
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="LIAF · GPL-3.0" />
+                    <TextBlock Text="Author: LIECO" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <HyperlinkButton Content="Telegram (@weco12)" NavigateUri="https://t.me/weco12" />
+                        <HyperlinkButton Content="GitHub (LIECOTI)" NavigateUri="https://github.com/LIECOTI" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <StackPanel Spacing="6">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Open Source" />
+                    <TextBlock
+                        FontFamily="Cascadia Mono, Consolas"
+                        FontSize="12"
+                        IsTextSelectionEnabled="True"
+                        Text="Uotan-Dev/UotanToolboxNT (GPL-3.0)&#x0a;XiaomiFirmwareUpdater/miui-updates-tracker (GPL-3.0)&#x0a;Samsung-Loki/Thor (MPL-2.0) / SharpOdinClient (GPL-3.0)&#x0a;bkerler/edl (GPL-3.0)&#x0a;bkerler/mtkclient (GPL-3.0)" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </ScrollViewer>
 </Page>

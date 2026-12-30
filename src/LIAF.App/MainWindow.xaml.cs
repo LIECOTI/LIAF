@@ -57,7 +57,8 @@ public sealed partial class MainWindow : Window
             "adbfastboot" => typeof(AdbFastbootPage),
             "downloads" => typeof(DownloadsPage),
             "edl" => typeof(EdlPage),
-            "flashers" => typeof(FlashersPage),
+            "mtk" => typeof(MtkPage),
+            "samsung" => typeof(SamsungPage),
             "about" => typeof(AboutPage),
             _ => null
         };

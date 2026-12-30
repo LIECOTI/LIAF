@@ -11,11 +11,14 @@
     <Grid Padding="20,14,20,20" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!-- Firehose Loader Selector (BYO-loader folder + single file) -->
         <Border
-            Padding="16"
+            Padding="14"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
@@ -26,11 +29,21 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="Firehose" />
-                    <TextBox x:Name="LoaderPathBox" Grid.Column="1" PlaceholderText="Local loader (.elf / .mbn)" />
+                    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="Loader" />
+                    <ComboBox
+                        x:Name="LoaderCombo"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        IsEditable="True"
+                        PlaceholderText="Local loader (.elf / .mbn / .bin)" />
                     <Button Grid.Column="2" Content="File" Click="BrowseLoader_Click" />
+                    <Button Grid.Column="3" Content="Rescan" Click="RescanLoaders_Click" />
+                    <Button Grid.Column="4" Content="Open folder" Click="OpenLoadersFolder_Click" />
                 </Grid>
+
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -41,7 +54,7 @@
                     <Button Content="printgpt" Style="{StaticResource AccentButtonStyle}" Click="PrintGpt_Click" />
                     <Button Grid.Column="1" Content="Reset" Click="Reset_Click" />
                     <TextBlock
-                        x:Name="ScriptPathText"
+                        x:Name="StatusText"
                         Grid.Column="2"
                         VerticalAlignment="Center"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -53,8 +66,55 @@
             </StackPanel>
         </Border>
 
+        <!-- Partition Read / Write / Erase -->
         <Border
             Grid.Row="1"
+            Padding="14"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="PartitionBox" PlaceholderText="Partition (boot_a...)" />
+                <TextBox x:Name="FileBox" Grid.Column="1" PlaceholderText="Image file (.img / .bin)" />
+                <Button Grid.Column="2" Content="File" Click="PickImage_Click" />
+                <Button Grid.Column="3" Content="Read" Click="ReadPartition_Click" />
+                <Button Grid.Column="4" Content="Write" Style="{StaticResource AccentButtonStyle}" Click="WritePartition_Click" />
+                <Button Grid.Column="5" Content="Erase" Click="ErasePartition_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Custom EDL args -->
+        <Border
+            Grid.Row="2"
+            Padding="12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock VerticalAlignment="Center" FontFamily="Cascadia Mono, Consolas" Text="edl" />
+                <TextBox x:Name="CustomArgsBox" Grid.Column="1" PlaceholderText="Arguments (e.g. getactiveslot, gpt, xml ...)" />
+                <Button Grid.Column="2" Content="Run" Style="{StaticResource AccentButtonStyle}" Click="RunCustom_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Log -->
+        <Border
+            Grid.Row="3"
             Padding="12"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
