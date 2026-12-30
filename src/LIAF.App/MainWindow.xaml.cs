@@ -40,12 +40,6 @@ public sealed partial class MainWindow : Window
 
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        if (args.IsSettingsSelected)
-        {
-            NavFrame.Navigate(typeof(SettingsPage), null, InstantTransition);
-            return;
-        }
-
         if (args.SelectedItem is not NavigationViewItem item)
         {
             return;
@@ -54,12 +48,15 @@ public sealed partial class MainWindow : Window
         var pageType = item.Tag switch
         {
             "home" => typeof(HomePage),
+            "apps" => typeof(AppsPage),
+            "files" => typeof(FilesPage),
             "adbfastboot" => typeof(AdbFastbootPage),
             "downloads" => typeof(DownloadsPage),
             "edl" => typeof(EdlPage),
             "mtk" => typeof(MtkPage),
             "samsung" => typeof(SamsungPage),
             "about" => typeof(AboutPage),
+            "settings" => typeof(SettingsPage),
             _ => null
         };
 

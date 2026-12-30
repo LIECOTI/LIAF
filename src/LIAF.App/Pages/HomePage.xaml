@@ -8,7 +8,7 @@
     NavigationCacheMode="Required"
     mc:Ignorable="d">
 
-    <Grid Padding="20,14,20,20" RowSpacing="14" ColumnSpacing="14">
+    <Grid Padding="20,14,20,20" RowSpacing="12" ColumnSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -28,7 +28,7 @@
             CornerRadius="{ThemeResource OverlayCornerRadius}">
             <StackPanel Spacing="12">
                 <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Device Info" />
-                <Grid RowSpacing="8" ColumnSpacing="16">
+                <Grid RowSpacing="7" ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -41,42 +41,49 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Brand" />
                     <TextBlock x:Name="ValBrand" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
-
                     <TextBlock Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Status" />
                     <TextBlock x:Name="ValStatus" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
                     <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Model" />
                     <TextBlock x:Name="ValModel" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
-
                     <TextBlock Grid.Row="1" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Bootloader" />
                     <TextBlock x:Name="ValBl" Grid.Row="1" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
                     <TextBlock Grid.Row="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Code" />
                     <TextBlock x:Name="ValCode" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
-
                     <TextBlock Grid.Row="2" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="A/B Slot" />
                     <TextBlock x:Name="ValSlot" Grid.Row="2" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
                     <TextBlock Grid.Row="3" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Android" />
                     <TextBlock x:Name="ValAndroid" Grid.Row="3" Grid.Column="1" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
-
                     <TextBlock Grid.Row="3" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Platform" />
                     <TextBlock x:Name="ValPlatform" Grid.Row="3" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
 
-                    <TextBlock Grid.Row="4" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Serial" />
-                    <TextBlock x:Name="ValSerial" Grid.Row="4" Grid.Column="1" HorizontalAlignment="Right" FontFamily="Cascadia Mono, Consolas" Text="—" />
+                    <TextBlock Grid.Row="4" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="CPU Arch" />
+                    <TextBlock x:Name="ValArch" Grid.Row="4" Grid.Column="1" HorizontalAlignment="Right" Text="—" />
+                    <TextBlock Grid.Row="4" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Resolution" />
+                    <TextBlock x:Name="ValRes" Grid.Row="4" Grid.Column="3" HorizontalAlignment="Right" Text="—" />
 
-                    <TextBlock Grid.Row="4" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Build" />
-                    <TextBlock x:Name="ValBuild" Grid.Row="4" Grid.Column="3" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Text="—" />
+                    <TextBlock Grid.Row="5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Serial" />
+                    <TextBlock x:Name="ValSerial" Grid.Row="5" Grid.Column="1" HorizontalAlignment="Right" FontFamily="Cascadia Mono, Consolas" Text="—" />
+                    <TextBlock Grid.Row="5" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Density" />
+                    <TextBlock x:Name="ValDens" Grid.Row="5" Grid.Column="3" HorizontalAlignment="Right" Text="—" />
+
+                    <TextBlock Grid.Row="6" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Build" />
+                    <TextBlock x:Name="ValBuild" Grid.Row="6" Grid.Column="1" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Text="—" />
+                    <TextBlock Grid.Row="6" Grid.Column="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Kernel" />
+                    <TextBlock x:Name="ValKernel" Grid.Row="6" Grid.Column="3" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Text="—" />
                 </Grid>
             </StackPanel>
         </Border>
 
-        <!-- Choose Device Card -->
+        <!-- Battery / Storage / Memory Card -->
         <Border
             Grid.Column="1"
             Padding="18"
@@ -84,37 +91,45 @@
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{ThemeResource OverlayCornerRadius}">
-            <StackPanel Spacing="12">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Choose Device" />
-                <ComboBox
-                    x:Name="DeviceCombo"
-                    HorizontalAlignment="Stretch"
-                    PlaceholderText="No device"
-                    SelectionChanged="DeviceCombo_SelectionChanged" />
-                <Button HorizontalAlignment="Stretch" Click="Refresh_Click">
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                        <FontIcon FontSize="14" Glyph="&#xE72C;" />
-                        <TextBlock Text="Refresh" />
-                    </StackPanel>
-                </Button>
-                <ProgressRing
-                    x:Name="LoadingRing"
-                    Width="20"
-                    Height="20"
-                    HorizontalAlignment="Center"
-                    IsActive="False" />
+            <StackPanel Spacing="14">
+                <StackPanel Spacing="4">
+                    <Grid>
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Battery" />
+                        <TextBlock x:Name="ValBatPct" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Text="—" />
+                    </Grid>
+                    <ProgressBar x:Name="BatBar" Maximum="100" Minimum="0" Value="0" />
+                    <TextBlock x:Name="ValBatDetail" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="—" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <Grid>
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Storage (/data)" />
+                        <TextBlock x:Name="ValStoPct" HorizontalAlignment="Right" FontWeight="SemiBold" Text="—" />
+                    </Grid>
+                    <ProgressBar x:Name="StoBar" Maximum="100" Minimum="0" Value="0" />
+                    <TextBlock x:Name="ValStoText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="—" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <Grid>
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Memory (RAM)" />
+                        <TextBlock x:Name="ValMemPct" HorizontalAlignment="Right" FontWeight="SemiBold" Text="—" />
+                    </Grid>
+                    <ProgressBar x:Name="MemBar" Maximum="100" Minimum="0" Value="0" />
+                    <TextBlock x:Name="ValMemText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="—" />
+                </StackPanel>
             </StackPanel>
         </Border>
 
         <!-- Reboot To Card -->
         <Border
             Grid.Row="1"
-            Padding="18"
+            Padding="16"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{ThemeResource OverlayCornerRadius}">
-            <StackPanel Spacing="12">
+            <StackPanel Spacing="10">
                 <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Reboot to" />
                 <Grid ColumnSpacing="8" RowSpacing="8">
                     <Grid.ColumnDefinitions>
@@ -136,20 +151,35 @@
             </StackPanel>
         </Border>
 
-        <!-- Quick Actions Card -->
+        <!-- Choose Device Card -->
         <Border
             Grid.Row="1"
             Grid.Column="1"
-            Padding="18"
+            Padding="16"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="{ThemeResource OverlayCornerRadius}">
-            <StackPanel Spacing="10">
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Quick Actions" />
-                <Button HorizontalAlignment="Stretch" Content="Install APK" Click="InstallApk_Click" />
-                <Button HorizontalAlignment="Stretch" Content="Sideload ZIP" Click="Sideload_Click" />
-                <Button HorizontalAlignment="Stretch" Content="getvar all" Click="GetVarAll_Click" />
+            <StackPanel Spacing="8">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Choose Device" />
+                <ComboBox
+                    x:Name="DeviceCombo"
+                    HorizontalAlignment="Stretch"
+                    PlaceholderText="No device"
+                    SelectionChanged="DeviceCombo_SelectionChanged" />
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button HorizontalAlignment="Stretch" Click="Refresh_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <FontIcon FontSize="14" Glyph="&#xE72C;" />
+                            <TextBlock Text="Refresh" />
+                        </StackPanel>
+                    </Button>
+                    <ProgressRing x:Name="LoadingRing" Grid.Column="1" Width="20" Height="20" IsActive="False" />
+                </Grid>
             </StackPanel>
         </Border>
 

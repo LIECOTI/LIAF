@@ -46,8 +46,24 @@ public sealed partial class HomePage : Page
         ValSlot.Text = s.Slot;
         ValAndroid.Text = s.AndroidVersion;
         ValPlatform.Text = s.Platform;
+        ValArch.Text = s.CpuArch;
+        ValRes.Text = s.Resolution;
         ValSerial.Text = s.Serial ?? "—";
+        ValDens.Text = s.Density;
         ValBuild.Text = s.BuildVersion;
+        ValKernel.Text = s.Kernel;
+
+        ValBatPct.Text = s.BatteryText;
+        BatBar.Value = s.BatteryPercent;
+        ValBatDetail.Text = s.BatteryDetail;
+
+        ValStoPct.Text = s.StoragePercent > 0 ? $"{s.StoragePercent:0}%" : "—";
+        StoBar.Value = s.StoragePercent;
+        ValStoText.Text = s.StorageText;
+
+        ValMemPct.Text = s.MemoryPercent > 0 ? $"{s.MemoryPercent:0}%" : "—";
+        MemBar.Value = s.MemoryPercent;
+        ValMemText.Text = s.MemoryText;
 
         DeviceCombo.Items.Clear();
         var selIdx = -1;
@@ -109,37 +125,6 @@ public sealed partial class HomePage : Page
 
         AppendLog($"> adb reboot {tag}");
         var res = await AppState.Adb.RebootAsync(AppState.SelectedSerial, target, AppendLog, AppendLog);
-        AppendLog($"Exit {res.ExitCode}");
-    }
-
-    private async void InstallApk_Click(object sender, RoutedEventArgs e)
-    {
-        var path = await FilePickerHelper.PickSingleFileAsync(".apk");
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return;
-        }
-        AppendLog($"> adb install -r {path}");
-        var res = await AppState.Adb.InstallApkAsync(AppState.SelectedSerial, path, false, AppendLog, AppendLog);
-        AppendLog($"Exit {res.ExitCode}");
-    }
-
-    private async void Sideload_Click(object sender, RoutedEventArgs e)
-    {
-        var path = await FilePickerHelper.PickSingleFileAsync(".zip");
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return;
-        }
-        AppendLog($"> adb sideload {path}");
-        var res = await AppState.Adb.SideloadAsync(AppState.SelectedSerial, path, AppendLog, AppendLog);
-        AppendLog($"Exit {res.ExitCode}");
-    }
-
-    private async void GetVarAll_Click(object sender, RoutedEventArgs e)
-    {
-        AppendLog("> fastboot getvar all");
-        var res = await AppState.Fastboot.GetVarAllAsync(AppState.SelectedSerial, AppendLog, AppendLog);
         AppendLog($"Exit {res.ExitCode}");
     }
 }
