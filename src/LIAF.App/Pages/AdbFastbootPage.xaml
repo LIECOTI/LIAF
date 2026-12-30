@@ -20,7 +20,7 @@
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource BodyTextBlockStyle}"
-                Text="Быстрая перезагрузка, установка APK / sideload, выполнение команд и прошивка разделов" />
+                Text="Быстрая перезагрузка, установка APK / sideload, прошивка разделов и выполнение команд" />
         </StackPanel>
 
         <!-- Quick actions card -->
@@ -43,7 +43,8 @@
                     <Button Content="Установить APK..." Click="InstallApk_Click" />
                     <Button Content="Sideload ZIP..." Click="SideloadZip_Click" />
                 </StackPanel>
-                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Действия (Fastboot)" />
+
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Действия и прошивка разделов (Fastboot)" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="getvar all" Click="FastbootGetVarAll_Click" />
                     <Button Content="Reboot System" Tag="system" Click="FastbootReboot_Click" />
@@ -51,6 +52,41 @@
                     <Button Content="Reboot Fastbootd" Tag="fastbootd" Click="FastbootReboot_Click" />
                     <Button Content="Reboot Recovery" Tag="recovery" Click="FastbootReboot_Click" />
                 </StackPanel>
+
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ComboBox
+                        x:Name="PartitionSelector"
+                        HorizontalAlignment="Stretch"
+                        IsEditable="True"
+                        PlaceholderText="Раздел (boot, recovery...)"
+                        SelectedIndex="0">
+                        <ComboBoxItem Content="boot" />
+                        <ComboBoxItem Content="init_boot" />
+                        <ComboBoxItem Content="recovery" />
+                        <ComboBoxItem Content="dtbo" />
+                        <ComboBoxItem Content="vbmeta" />
+                        <ComboBoxItem Content="vendor_boot" />
+                    </ComboBox>
+                    <Button
+                        Grid.Column="1"
+                        Content="Flash .img..."
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="FastbootFlash_Click" />
+                    <Button
+                        Grid.Column="2"
+                        Content="Boot .img..."
+                        Click="FastbootBootImage_Click" />
+                    <Button
+                        Grid.Column="3"
+                        Content="Erase раздел"
+                        Click="FastbootErase_Click" />
+                </Grid>
             </StackPanel>
         </Border>
 

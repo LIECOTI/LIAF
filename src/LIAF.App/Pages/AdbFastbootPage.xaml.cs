@@ -27,6 +27,31 @@ public sealed partial class AdbFastbootPage : Page
         });
     }
 
+    private string GetSelectedPartition()
+    {
+        if (!string.IsNullOrWhiteSpace(PartitionSelector.Text))
+        {
+            return PartitionSelector.Text.Trim();
+        }
+
+        return (PartitionSelector.SelectedItem as ComboBoxItem)?.Content?.ToString()?.Trim() ?? string.Empty;
+    }
+
+    private async Task<bool> ConfirmAsync(string title, string content, string primaryButtonText)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = title,
+            Content = content,
+            PrimaryButtonText = primaryButtonText,
+            CloseButtonText = "Отмена",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot
+        };
+
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
     private void ClearLog_Click(object sender, RoutedEventArgs e)
     {
         _log.Clear();
@@ -105,6 +130,73 @@ public sealed partial class AdbFastbootPage : Page
     {
         AppendLog("> fastboot getvar all");
         var result = await _fastboot.GetVarAllAsync(null, AppendLog, AppendLog);
+        AppendLog($"Завершено (код {result.ExitCode})");
+    }
+
+    private async void FastbootFlash_Click(object sender, RoutedEventArgs e)
+    {
+        var partition = GetSelectedPartition();
+        if (string.IsNullOrWhiteSpace(partition))
+        {
+            AppendLog("Укажите имя раздела.");
+            return;
+        }
+
+        var path = await FilePickerHelper.PickSingleFileAsync(".img", ".bin");
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        var confirmed = await ConfirmAsync(
+            "Подтверждение прошивки",
+            $"Прошить раздел '{partition}' файлом:\n{path}?",
+            "Прошить");
+        if (!confirmed)
+        {
+            AppendLog("Прошивка отменена.");
+            return;
+        }
+
+        AppendLog($"> fastboot flash {partition} {path}");
+        var result = await _fastboot.FlashPartitionAsync(null, partition, path, AppendLog, AppendLog);
+        AppendLog($"Завершено (код {result.ExitCode})");
+    }
+
+    private async void FastbootBootImage_Click(object sender, RoutedEventArgs e)
+    {
+        var path = await FilePickerHelper.PickSingleFileAsync(".img");
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        AppendLog($"> fastboot boot {path}");
+        var result = await _fastboot.BootImageAsync(null, path, AppendLog, AppendLog);
+        AppendLog($"Завершено (код {result.ExitCode})");
+    }
+
+    private async void FastbootErase_Click(object sender, RoutedEventArgs e)
+    {
+        var partition = GetSelectedPartition();
+        if (string.IsNullOrWhiteSpace(partition))
+        {
+            AppendLog("Укажите имя раздела.");
+            return;
+        }
+
+        var confirmed = await ConfirmAsync(
+            "Подтверждение очистки раздела",
+            $"Вы действительно хотите стереть раздел '{partition}'? Это действие необратимо.",
+            "Стереть");
+        if (!confirmed)
+        {
+            AppendLog("Очистка отменена.");
+            return;
+        }
+
+        AppendLog($"> fastboot erase {partition}");
+        var result = await _fastboot.ErasePartitionAsync(null, partition, AppendLog, AppendLog);
         AppendLog($"Завершено (код {result.ExitCode})");
     }
 
