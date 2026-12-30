@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="LIAF_App.Pages.EdlPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer Padding="24,16,24,24">
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="EDL (Qualcomm)" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Text="Работа с протоколом Sahara / Firehose через внешний пользовательский лоадер" />
+            </StackPanel>
+
+            <InfoBar
+                Title="Модель Bring Your Own Loader"
+                IsClosable="False"
+                IsOpen="True"
+                Message="LIAF не содержит встроенных проприетарных драйверов Qualcomm, утекших Firehose-лоадеров или средств обхода OEM-авторизации. Для работы выберите локальный файл лоадера (.elf / .mbn) и установите драйвер UsbDk (x64) самостоятельно."
+                Severity="Informational" />
+
+            <Border
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <StackPanel Spacing="8">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Статус модуля" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="Интеграция с открытым CLI bkerler/edl (GPL-3.0) будет подключена следующим этапом — выбор локального лоадера, чтение таблицы разделов (printgpt) и просмотр логов."
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

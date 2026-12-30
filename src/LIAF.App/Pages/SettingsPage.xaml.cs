@@ -1,7 +1,6 @@
+using LIAF.Core.Services;
+using LIAF.Modules.FirmwareDownloader.Services;
 using Microsoft.UI.Xaml.Controls;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace LIAF_App.Pages;
 
@@ -10,5 +9,8 @@ public sealed partial class SettingsPage : Page
     public SettingsPage()
     {
         InitializeComponent();
+        AdbPathText.Text = ToolLocator.GetAdbPath();
+        FastbootPathText.Text = ToolLocator.GetFastbootPath();
+        CachePathText.Text = new XiaomiTrackerService().CachePath;
     }
 }

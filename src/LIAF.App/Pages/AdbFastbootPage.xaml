@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="LIAF_App.Pages.AdbFastbootPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24,16,24,24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Spacing="4">
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="ADB и Fastboot" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="Быстрая перезагрузка, выполнение команд и прошивка разделов" />
+        </StackPanel>
+
+        <!-- Quick reboot actions card -->
+        <Border
+            Grid.Row="1"
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <StackPanel Spacing="12">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Перезагрузка (ADB)" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Система" Tag="system" Click="AdbReboot_Click" />
+                    <Button Content="Recovery" Tag="recovery" Click="AdbReboot_Click" />
+                    <Button Content="Bootloader" Tag="bootloader" Click="AdbReboot_Click" />
+                    <Button Content="Fastbootd" Tag="fastboot" Click="AdbReboot_Click" />
+                    <Button Content="Sideload" Tag="sideload" Click="AdbReboot_Click" />
+                    <Button Content="EDL" Tag="edl" Click="AdbReboot_Click" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Действия (Fastboot)" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="getvar all" Click="FastbootGetVarAll_Click" />
+                    <Button Content="Reboot System" Tag="system" Click="FastbootReboot_Click" />
+                    <Button Content="Reboot Bootloader" Tag="bootloader" Click="FastbootReboot_Click" />
+                    <Button Content="Reboot Fastbootd" Tag="fastbootd" Click="FastbootReboot_Click" />
+                    <Button Content="Reboot Recovery" Tag="recovery" Click="FastbootReboot_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Custom command runner -->
+        <Border
+            Grid.Row="2"
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="ToolSelector" SelectedIndex="0" HorizontalAlignment="Stretch">
+                    <ComboBoxItem Content="adb" />
+                    <ComboBoxItem Content="fastboot" />
+                </ComboBox>
+                <TextBox
+                    x:Name="CommandInput"
+                    Grid.Column="1"
+                    PlaceholderText="Например: shell getprop ro.product.model или devices" />
+                <Button
+                    Grid.Column="2"
+                    Content="Выполнить"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="RunCommand_Click" />
+                <Button
+                    Grid.Column="3"
+                    Content="Очистить"
+                    Click="ClearLog_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Live monospace log console -->
+        <Border
+            Grid.Row="3"
+            Padding="12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto">
+                <TextBlock
+                    x:Name="LogOutput"
+                    FontFamily="Cascadia Mono, Consolas"
+                    FontSize="12"
+                    IsTextSelectionEnabled="True"
+                    Text="Готов к работе."
+                    TextWrapping="Wrap" />
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Page>

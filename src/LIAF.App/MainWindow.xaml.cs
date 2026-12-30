@@ -1,10 +1,7 @@
+using LIAF_App.Pages;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using LIAF_App.Pages;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace LIAF_App;
 
@@ -27,7 +24,10 @@ public sealed partial class MainWindow : Window
 
     private void TitleBar_BackRequested(TitleBar sender, object args)
     {
-        NavFrame.GoBack();
+        if (NavFrame.CanGoBack)
+        {
+            NavFrame.GoBack();
+        }
     }
 
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
@@ -35,20 +35,28 @@ public sealed partial class MainWindow : Window
         if (args.IsSettingsSelected)
         {
             NavFrame.Navigate(typeof(SettingsPage));
+            return;
         }
-        else if (args.SelectedItem is NavigationViewItem item)
+
+        if (args.SelectedItem is not NavigationViewItem item)
         {
-            switch (item.Tag)
-            {
-                case "home":
-                    NavFrame.Navigate(typeof(HomePage));
-                    break;
-                case "about":
-                    NavFrame.Navigate(typeof(AboutPage));
-                    break;
-                default:
-                    throw new InvalidOperationException($"Unknown navigation item tag: {item.Tag}");
-            }
+            return;
+        }
+
+        var pageType = item.Tag switch
+        {
+            "home" => typeof(HomePage),
+            "adbfastboot" => typeof(AdbFastbootPage),
+            "downloads" => typeof(DownloadsPage),
+            "edl" => typeof(EdlPage),
+            "flashers" => typeof(FlashersPage),
+            "about" => typeof(AboutPage),
+            _ => null
+        };
+
+        if (pageType is not null && NavFrame.CurrentSourcePageType != pageType)
+        {
+            NavFrame.Navigate(pageType);
         }
     }
 }
