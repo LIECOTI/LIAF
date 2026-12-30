@@ -89,6 +89,7 @@ foreach ($f in $files) {
 [void]$sb.AppendLine('</Wix>')
 [System.IO.File]::WriteAllText($harvestPath, $sb.ToString(), [System.Text.Encoding]::UTF8)
 
+$licenseRtf = Join-Path $PSScriptRoot "License.rtf"
 $msiPath = Join-Path $outDir "LIAF_${Version}_x64.msi"
 if (Test-Path $msiPath) { Remove-Item -Force $msiPath }
 
@@ -98,6 +99,7 @@ Write-Host "==> Building MSI ($i files)..."
     -arch x64 `
     -d AppVersion="$Version" `
     -d PublishDir="$publishDir" `
+    -d LicenseRtf="$licenseRtf" `
     -o $msiPath
 
 if ($LASTEXITCODE -ne 0) { throw "wix build failed ($LASTEXITCODE)" }
