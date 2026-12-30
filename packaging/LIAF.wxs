@@ -1,0 +1,48 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="LIAF"
+           Manufacturer="LIECO"
+           Version="$(var.AppVersion)"
+           UpgradeCode="7A9B4C2D-6E1F-4B8A-9C3D-5E2F1A8B7C6D"
+           Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of LIAF is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="AppIcon.ico" SourceFile="$(var.PublishDir)\Assets\AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/LIECOTI/LIAF" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="LIAF">
+        <Directory Id="LOADERSFOLDER" Name="loaders" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="LIAF" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="LIAF" Level="1">
+      <Files Include="$(var.PublishDir)\**" Directory="INSTALLFOLDER" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="LoadersFolderComponent" />
+    </Feature>
+
+    <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="4B8C2D1E-3F5A-4C9B-8D7E-1A2B3C4D5E6F">
+      <Shortcut Id="ApplicationStartMenuShortcut"
+                Name="LIAF"
+                Description="Android device management, flashing, and firmware downloader"
+                Target="[INSTALLFOLDER]LIAF.App.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon.ico" />
+      <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\LIECO\LIAF" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="LoadersFolderComponent" Directory="LOADERSFOLDER" Guid="9F1E2D3C-4B5A-4987-8654-3210FEDCBA98">
+      <CreateFolder />
+    </Component>
+
+    <ui:WixUI Id="WixUI_InstallDir" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+  </Package>
+</Wix>

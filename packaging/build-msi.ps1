@@ -1,0 +1,54 @@
+param(
+    [string]$Version = "1.0.0",
+    [string]$Configuration = "Release",
+    [string]$Runtime = "win-x64",
+    [string]$DevCache = "E:\LIAFPJ\.dev-cache"
+)
+
+$ErrorActionPreference = "Stop"
+
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$env:TEMP = Join-Path $DevCache "temp"
+$env:TMP = $env:TEMP
+$env:NUGET_PACKAGES = Join-Path $DevCache "nuget\packages"
+$env:NUGET_HTTP_CACHE_PATH = Join-Path $DevCache "nuget\http-cache"
+$toolsDir = Join-Path $DevCache "tools"
+
+New-Item -ItemType Directory -Force -Path $env:TEMP, $env:NUGET_PACKAGES, $env:NUGET_HTTP_CACHE_PATH, $toolsDir | Out-Null
+
+$outDir = Join-Path $repoRoot "dist"
+$publishDir = Join-Path $outDir "publish-$Runtime"
+New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+if (-not (Test-Path (Join-Path $publishDir "LIAF.App.exe"))) {
+    Write-Host "==> Publishing LIAF.App ($Configuration / $Runtime)..."
+    dotnet publish "$repoRoot\src\LIAF.App\LIAF.App.csproj" `
+        -c $Configuration -p:Platform=x64 -r $Runtime --self-contained true `
+        -p:PublishTrimmed=false `
+        -o $publishDir
+    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
+}
+
+$wixExe = Join-Path $toolsDir "wix.exe"
+if (-not (Test-Path $wixExe)) {
+    Write-Host "==> Installing WiX Toolset CLI to $toolsDir..."
+    dotnet tool install --tool-path $toolsDir wix
+    if ($LASTEXITCODE -ne 0) { throw "Failed to install WiX tool" }
+}
+
+Write-Host "==> Ensuring WiX UI extension..."
+& $wixExe extension add -g WixToolset.UI.wixext 2>$null | Out-Null
+
+$msiPath = Join-Path $outDir "LIAF_${Version}_x64.msi"
+if (Test-Path $msiPath) { Remove-Item -Force $msiPath }
+
+Write-Host "==> Building MSI..."
+& $wixExe build "$PSScriptRoot\LIAF.wxs" `
+    -ext WixToolset.UI.wixext `
+    -arch x64 `
+    -d AppVersion="$Version" `
+    -d PublishDir="$publishDir" `
+    -o $msiPath
+
+if ($LASTEXITCODE -ne 0) { throw "wix build failed ($LASTEXITCODE)" }
+Write-Host "==> Created: $msiPath"

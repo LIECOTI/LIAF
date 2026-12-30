@@ -35,3 +35,7 @@ loaders/
 *.elf
 *.mbn
 *.bin
+ 
+dist/ 
+*.msi 
+*.msix 
