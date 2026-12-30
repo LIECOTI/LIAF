@@ -13,6 +13,8 @@ public sealed partial class DownloadsPage : Page
     private IReadOnlyList<XiaomiFirmwareEntry> _allEntries = [];
     private readonly ObservableCollection<XiaomiFirmwareEntry> _results = [];
     private CancellationTokenSource? _downloadCts;
+    private string? _expectedMd5;
+    private string? _expectedUrl;
 
     public DownloadsPage()
     {
@@ -68,7 +70,10 @@ public sealed partial class DownloadsPage : Page
         }
 
         var mirror = (MirrorSelector.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "cdnorg.d.miui.com";
-        DirectUrlBox.Text = entry.GetLinkWithMirror(mirror);
+        var link = entry.GetLinkWithMirror(mirror);
+        DirectUrlBox.Text = link;
+        _expectedUrl = link;
+        _expectedMd5 = string.IsNullOrWhiteSpace(entry.Md5) ? null : entry.Md5;
         DownloadStatusText.Text = $"Выбрано: {entry.Name} {entry.Version} (MD5: {entry.Md5})";
     }
 
@@ -93,6 +98,10 @@ public sealed partial class DownloadsPage : Page
             "LIAF");
         var destination = Path.Combine(downloadsFolder, fileName);
 
+        var expectedMd5 = string.Equals(url, _expectedUrl, StringComparison.OrdinalIgnoreCase)
+            ? _expectedMd5
+            : null;
+
         _downloadCts = new CancellationTokenSource();
         DownloadButton.IsEnabled = false;
         CancelDownloadButton.IsEnabled = true;
@@ -115,7 +124,19 @@ public sealed partial class DownloadsPage : Page
         try
         {
             await _downloader.DownloadAsync(url, destination, resumeIfExists: true, progress, _downloadCts.Token);
-            DownloadStatusText.Text = $"Готово: {destination}";
+
+            if (!string.IsNullOrWhiteSpace(expectedMd5))
+            {
+                DownloadStatusText.Text = "Проверка контрольной суммы MD5...";
+                var ok = await DirectDownloader.VerifyMd5Async(destination, expectedMd5, _downloadCts.Token);
+                DownloadStatusText.Text = ok
+                    ? $"Готово (MD5 совпал): {destination}"
+                    : $"Внимание: MD5 не совпал! Ожидался {expectedMd5}. Файл: {destination}";
+            }
+            else
+            {
+                DownloadStatusText.Text = $"Готово: {destination}";
+            }
         }
         catch (OperationCanceledException)
         {
