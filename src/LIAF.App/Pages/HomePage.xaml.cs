@@ -1,4 +1,5 @@
 using System.Text;
+using LIAF.Core.Models;
 using LIAF.Modules.AdbFastboot;
 using LIAF_App.Helpers;
 using Microsoft.UI.Xaml;
@@ -113,6 +114,32 @@ public sealed partial class HomePage : Page
             return;
         }
 
+        var active = AppState.Devices.FirstOrDefault(d => d.Serial == AppState.SelectedSerial);
+        var isFastboot = active?.Mode is DeviceMode.Fastboot or DeviceMode.Fastbootd;
+
+        if (isFastboot)
+        {
+            var fbTarget = tag switch
+            {
+                "system" => FastbootRebootTarget.System,
+                "recovery" => FastbootRebootTarget.Recovery,
+                "bootloader" => FastbootRebootTarget.Bootloader,
+                "fastboot" => FastbootRebootTarget.Fastbootd,
+                _ => (FastbootRebootTarget?)null
+            };
+
+            if (fbTarget is null)
+            {
+                AppendLog($"'{tag}' is not supported by standard fastboot reboot.");
+                return;
+            }
+
+            AppendLog($"> fastboot reboot {(tag == "system" ? "" : tag)}".Trim());
+            var fbRes = await AppState.Fastboot.RebootAsync(AppState.SelectedSerial, fbTarget.Value, AppendLog, AppendLog);
+            AppendLog($"Exit {fbRes.ExitCode}");
+            return;
+        }
+
         var target = tag switch
         {
             "recovery" => AdbRebootTarget.Recovery,
@@ -123,7 +150,7 @@ public sealed partial class HomePage : Page
             _ => AdbRebootTarget.System
         };
 
-        AppendLog($"> adb reboot {tag}");
+        AppendLog($"> adb reboot {(tag == "system" ? "" : tag)}".Trim());
         var res = await AppState.Adb.RebootAsync(AppState.SelectedSerial, target, AppendLog, AppendLog);
         AppendLog($"Exit {res.ExitCode}");
     }

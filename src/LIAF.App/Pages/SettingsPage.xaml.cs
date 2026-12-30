@@ -68,15 +68,6 @@ public sealed partial class SettingsPage : Page
         }
         MirrorCombo.SelectedIndex = mirrorIdx;
 
-        EmulatorToggle.IsOn = AppSettings.Current.EmulatorEnabled;
-        EmulatorModeCombo.SelectedIndex = AppSettings.Current.EmulatorMode.ToLowerInvariant() switch
-        {
-            "fastboot" => 1,
-            "recovery" => 2,
-            "sideload" => 3,
-            _ => 0
-        };
-
         _syncing = false;
     }
 
@@ -146,30 +137,6 @@ public sealed partial class SettingsPage : Page
             AppSettings.Current.PreferredMirror = host;
             AppSettings.Save();
             FlashSaved();
-        }
-    }
-
-    private async void EmulatorToggle_Toggled(object sender, RoutedEventArgs e)
-    {
-        if (_syncing) return;
-        AppSettings.Current.EmulatorEnabled = EmulatorToggle.IsOn;
-        AppSettings.Save();
-        FlashSaved();
-        await AppState.RefreshAsync();
-    }
-
-    private async void EmulatorModeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_syncing) return;
-        if (EmulatorModeCombo.SelectedItem is ComboBoxItem { Tag: string mode })
-        {
-            AppSettings.Current.EmulatorMode = mode;
-            AppSettings.Save();
-            FlashSaved();
-            if (AppSettings.Current.EmulatorEnabled)
-            {
-                await AppState.RefreshAsync();
-            }
         }
     }
 

@@ -1,6 +1,5 @@
 using System.Globalization;
 using LIAF.Core.Models;
-using LIAF.Core.Services;
 using LIAF.Modules.AdbFastboot;
 
 namespace LIAF_App.Helpers;
@@ -30,9 +29,8 @@ public sealed record DeviceSnapshot(
 
 public static class AppState
 {
-    public static EmulatedCommandRunner Runner { get; } = new();
-    public static AdbService Adb { get; } = new(Runner);
-    public static FastbootService Fastboot { get; } = new(Runner);
+    public static AdbService Adb { get; } = new();
+    public static FastbootService Fastboot { get; } = new();
     public static AppManagerService Apps { get; } = new(Adb);
     public static FileManagerService Files { get; } = new(Adb);
 

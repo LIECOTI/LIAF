@@ -1,5 +1,4 @@
 using System.Text.Json;
-using LIAF.Core.Services;
 using LIAF.Modules.FirmwareDownloader.Models;
 
 namespace LIAF_App.Helpers;
@@ -11,8 +10,6 @@ public sealed class UserSettingsData
     public string Theme { get; set; } = "system";
     public string Mode { get; set; } = "advanced";
     public string PreferredMirror { get; set; } = XiaomiFirmwareEntry.RecommendedMirror;
-    public bool EmulatorEnabled { get; set; }
-    public string EmulatorMode { get; set; } = "adb";
 }
 
 public static class AppSettings
@@ -46,8 +43,6 @@ public static class AppSettings
                     {
                         data.PreferredMirror = XiaomiFirmwareEntry.RecommendedMirror;
                     }
-                    EmulatedCommandRunner.IsEnabled = data.EmulatorEnabled;
-                    EmulatedCommandRunner.SimulatedMode = string.IsNullOrWhiteSpace(data.EmulatorMode) ? "adb" : data.EmulatorMode;
                     return data;
                 }
             }
@@ -62,9 +57,6 @@ public static class AppSettings
 
     public static void Save(bool notify = true)
     {
-        EmulatedCommandRunner.IsEnabled = Current.EmulatorEnabled;
-        EmulatedCommandRunner.SimulatedMode = string.IsNullOrWhiteSpace(Current.EmulatorMode) ? "adb" : Current.EmulatorMode;
-
         try
         {
             var dir = Path.GetDirectoryName(SettingsPath);
