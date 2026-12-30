@@ -59,6 +59,40 @@
                 </StackPanel>
             </Border>
 
+            <!-- Virtual Device Emulator (Dry-Run) -->
+            <Border
+                Padding="18"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource OverlayCornerRadius}">
+                <StackPanel Spacing="12">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Device Emulator (Dry-Run)" />
+                    <Grid ColumnSpacing="16" RowSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="320" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Emulate phone" />
+                        <ToggleSwitch x:Name="EmulatorToggle" Grid.Column="1" OffContent="Off (Real USB)" OnContent="On (Simulated)" Toggled="EmulatorToggle_Toggled" />
+
+                        <TextBlock Grid.Row="1" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Simulated mode" />
+                        <ComboBox x:Name="EmulatorModeCombo" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="EmulatorModeCombo_SelectionChanged">
+                            <ComboBoxItem Content="ADB (Android)" Tag="adb" />
+                            <ComboBoxItem Content="Fastboot" Tag="fastboot" />
+                            <ComboBoxItem Content="Recovery" Tag="recovery" />
+                            <ComboBoxItem Content="Sideload" Tag="sideload" />
+                        </ComboBox>
+                    </Grid>
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="Intercepts ADB/Fastboot commands and logs exact CLI arguments without touching real hardware." TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
             <!-- Tool Paths -->
             <Border
                 Padding="18"

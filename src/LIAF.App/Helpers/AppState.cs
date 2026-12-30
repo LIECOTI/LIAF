@@ -1,5 +1,6 @@
 using System.Globalization;
 using LIAF.Core.Models;
+using LIAF.Core.Services;
 using LIAF.Modules.AdbFastboot;
 
 namespace LIAF_App.Helpers;
@@ -29,8 +30,9 @@ public sealed record DeviceSnapshot(
 
 public static class AppState
 {
-    public static AdbService Adb { get; } = new();
-    public static FastbootService Fastboot { get; } = new();
+    public static EmulatedCommandRunner Runner { get; } = new();
+    public static AdbService Adb { get; } = new(Runner);
+    public static FastbootService Fastboot { get; } = new(Runner);
     public static AppManagerService Apps { get; } = new(Adb);
     public static FileManagerService Files { get; } = new(Adb);
 
@@ -88,7 +90,6 @@ public static class AppState
 
         if (active.Mode == DeviceMode.Adb)
         {
-            // Fetch all properties + battery/RAM/storage/kernel/display in one fast shell call.
             const string script =
                 "echo BRAND=$(getprop ro.product.brand);" +
                 "echo MODEL=$(getprop ro.product.model);" +
@@ -165,11 +166,9 @@ public static class AppState
         var rawSlot = kv.TryGetValue("SLOT", out var sl) ? sl.TrimStart('_') : "";
         var slotText = string.IsNullOrWhiteSpace(rawSlot) ? "A Only" : rawSlot.ToUpperInvariant();
 
-        // Display
         var wmSize = kv.TryGetValue("WMSIZE", out var sz) ? sz.Split(':').Last().Trim() : "—";
         var wmDens = kv.TryGetValue("WMDENS", out var dn) ? dn.Split(':').Last().Trim() : "—";
 
-        // Battery
         double batPct = 0;
         var batText = "—";
         var volt = "";
@@ -196,7 +195,6 @@ public static class AppState
         var batDetail = string.Join("  ", new[] { volt, temp }.Where(s => !string.IsNullOrEmpty(s)));
         if (string.IsNullOrEmpty(batDetail)) batDetail = "—";
 
-        // RAM
         double memTotalKb = 0, memAvailKb = 0;
         foreach (var line in memLines)
         {
@@ -212,7 +210,6 @@ public static class AppState
             ? $"{(memTotalKb - memAvailKb) / 1048576.0:0.1} / {memTotalKb / 1048576.0:0.1} GB"
             : "—";
 
-        // Storage (/data)
         double stoPct = 0;
         var stoText = "—";
         if (dfLines.Count > 0)
