@@ -12,6 +12,13 @@ Open-source Windows desktop utility built with **C# .NET 10 + WinUI 3** for Andr
 - **MediaTek & Samsung**: Separate pages for MediaTek (`mtkclient`) and Samsung Download Mode (`Heimdall` / Odin-style slots).
 - **Settings & Onboarding**: First-run setup wizard, **6 languages** (English, Russian, Polish, Chinese, Portuguese, Turkish; defaults to system language), **Dark / Light / System** theme, and **Simple / Advanced** mode (Simple mode focuses on ADB sideload, `boot`, and `recovery`).
 
+## Qualcomm EDL & Firehose Loaders
+LIAF does **not** ship with built-in Firehose loaders (`.elf` / `.mbn` / `.bin`). However, you can obtain loaders for your own device separately — for example from [bkerler/Loaders](https://github.com/bkerler/Loaders) (full community collection) or **Firehose Finder** (if you need to locate one or multiple loaders for a specific chipset/model).
+
+There are **two ways** to use your Firehose loader in LIAF:
+1. **Pick a file directly in the app**: open the **EDL** page and select your `.elf` / `.mbn` / `.bin` loader via the file picker.
+2. **Use the `loaders/` folder**: place one or more loaders into the local `loaders/` directory next to the app and pick from the list inside the **EDL** page.
+
 ## Build
 Requires Windows 10/11 and .NET 10 SDK:
 
