@@ -15,13 +15,35 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel Spacing="4">
-            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="ADB и Fastboot" />
-            <TextBlock
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Style="{StaticResource BodyTextBlockStyle}"
-                Text="Быстрая перезагрузка, установка APK / sideload, прошивка разделов и выполнение команд" />
-        </StackPanel>
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="ADB и Fastboot" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Text="Быстрая перезагрузка, установка APK / sideload, прошивка разделов и выполнение команд" />
+            </StackPanel>
+            <ComboBox
+                x:Name="DeviceSelector"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Stretch"
+                PlaceholderText="Устройство: авто" />
+            <Button
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Click="RefreshDevices_Click">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon FontSize="14" Glyph="&#xE72C;" />
+                    <TextBlock Text="Обновить" />
+                </StackPanel>
+            </Button>
+        </Grid>
 
         <!-- Quick actions card -->
         <Border
@@ -104,6 +126,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <ComboBox x:Name="ToolSelector" SelectedIndex="0" HorizontalAlignment="Stretch">
                     <ComboBoxItem Content="adb" />
@@ -120,6 +143,10 @@
                     Click="RunCommand_Click" />
                 <Button
                     Grid.Column="3"
+                    Content="Копировать лог"
+                    Click="CopyLog_Click" />
+                <Button
+                    Grid.Column="4"
                     Content="Очистить"
                     Click="ClearLog_Click" />
             </Grid>
