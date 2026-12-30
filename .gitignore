@@ -1,0 +1,37 @@
+# .NET / Visual Studio / WinUI 3
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+*.appx
+*.msix
+*.appxbundle
+*.msixbundle
+AppPackages/
+BundleArtifacts/
+
+# Logs & temp
+*.log
+logs/
+temp/
+tmp/
+
+# Local tools, downloads, firmware, loaders (keep repo clean & legal)
+tools/
+downloads/
+firmware/
+loaders/
+*.tgz
+*.zip
+*.tar
+*.tar.md5
+*.img
+*.elf
+*.mbn
+*.bin

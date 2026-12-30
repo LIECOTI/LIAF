@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "LIAF.App (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "LIAF.App (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
