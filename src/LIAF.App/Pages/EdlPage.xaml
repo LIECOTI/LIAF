@@ -7,38 +7,74 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <ScrollViewer Padding="24,16,24,24">
-        <StackPanel Spacing="16">
-            <StackPanel Spacing="4">
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="EDL (Qualcomm)" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Работа с протоколом Sahara / Firehose через внешний пользовательский лоадер" />
-            </StackPanel>
+    <Grid Padding="24,16,24,24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-            <InfoBar
-                Title="Модель Bring Your Own Loader"
-                IsClosable="False"
-                IsOpen="True"
-                Message="LIAF не содержит встроенных проприетарных драйверов Qualcomm, утекших Firehose-лоадеров или средств обхода OEM-авторизации. Для работы выберите локальный файл лоадера (.elf / .mbn) и установите драйвер UsbDk (x64) самостоятельно."
-                Severity="Informational" />
-
-            <Border
-                Padding="16"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="{ThemeResource OverlayCornerRadius}">
-                <StackPanel Spacing="8">
-                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Статус модуля" />
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="Интеграция с открытым CLI bkerler/edl (GPL-3.0) будет подключена следующим этапом — выбор локального лоадера, чтение таблицы разделов (printgpt) и просмотр логов."
-                        TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+        <StackPanel Spacing="4">
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="EDL (Qualcomm)" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="Клиент Sahara / Firehose поверх bkerler/edl (GPL-3.0) с пользовательским локальным лоадером" />
         </StackPanel>
-    </ScrollViewer>
+
+        <InfoBar
+            Grid.Row="1"
+            Title="Модель Bring Your Own Loader"
+            IsClosable="False"
+            IsOpen="True"
+            Message="LIAF не включает проприетарные драйверы Qualcomm, утекшие Firehose-лоадеры или обход OEM-авторизации. Укажите собственный локальный файл лоадера (.elf / .mbn) и установите UsbDk (x64) самостоятельно."
+            Severity="Informational" />
+
+        <Border
+            Grid.Row="2"
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <StackPanel Spacing="12">
+                <TextBlock
+                    x:Name="ScriptPathText"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    FontFamily="Cascadia Mono, Consolas"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    TextWrapping="Wrap" />
+
+                <TextBox
+                    x:Name="LoaderPathBox"
+                    Header="Локальный файл Firehose-лоадера (.elf / .mbn)"
+                    PlaceholderText="Например: D:\my_loaders\prog_firehose_ddr.elf" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="printgpt" Style="{StaticResource AccentButtonStyle}" Click="PrintGpt_Click" />
+                    <Button Content="Reset" Click="Reset_Click" />
+                    <Button Content="Очистить лог" Click="ClearLog_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border
+            Grid.Row="3"
+            Padding="12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}">
+            <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto">
+                <TextBlock
+                    x:Name="LogOutput"
+                    FontFamily="Cascadia Mono, Consolas"
+                    FontSize="12"
+                    IsTextSelectionEnabled="True"
+                    Text="Готов к работе."
+                    TextWrapping="Wrap" />
+            </ScrollViewer>
+        </Border>
+    </Grid>
 </Page>
