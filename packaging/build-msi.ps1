@@ -14,6 +14,15 @@ $env:NUGET_PACKAGES = Join-Path $DevCache "nuget\packages"
 $env:NUGET_HTTP_CACHE_PATH = Join-Path $DevCache "nuget\http-cache"
 $toolsDir = Join-Path $DevCache "tools"
 
+# Fix stale DOTNET_ROOT and allow WiX (net8.0) to roll forward onto installed .NET 10
+$dotnetExe = (Get-Command dotnet -ErrorAction SilentlyContinue).Source
+if ($dotnetExe) {
+    $env:DOTNET_ROOT = Split-Path -Parent $dotnetExe
+} elseif (Test-Path "C:\Program Files\dotnet") {
+    $env:DOTNET_ROOT = "C:\Program Files\dotnet"
+}
+$env:DOTNET_ROLL_FORWARD = "Major"
+
 New-Item -ItemType Directory -Force -Path $env:TEMP, $env:NUGET_PACKAGES, $env:NUGET_HTTP_CACHE_PATH, $toolsDir | Out-Null
 
 $outDir = Join-Path $repoRoot "dist"
@@ -37,7 +46,7 @@ if (-not (Test-Path $wixExe)) {
 }
 
 Write-Host "==> Ensuring WiX UI extension..."
-& $wixExe extension add -g WixToolset.UI.wixext 2>$null | Out-Null
+& $wixExe extension add -g WixToolset.UI.wixext 2>&1 | Out-Null
 
 $msiPath = Join-Path $outDir "LIAF_${Version}_x64.msi"
 if (Test-Path $msiPath) { Remove-Item -Force $msiPath }
